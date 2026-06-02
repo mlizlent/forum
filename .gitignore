@@ -1,0 +1,10 @@
+# This file is also subjec to adjustments as we progress.
+
+forum.db
+*.db
+
+.env
+
+bin/
+
+.DS_Store
