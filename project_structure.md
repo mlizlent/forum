@@ -1,3 +1,5 @@
+```bash
+
 This project structure is subject to adjustment before final product.
 
 forum/
@@ -31,3 +33,4 @@ forum/
 ├── docker-compose.yml
 ├── README.md
 └── go.mod
+```
