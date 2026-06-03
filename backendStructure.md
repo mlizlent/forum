@@ -29,5 +29,4 @@
         ├── utils/
         │   ├── session.go
         │   └── validator.go
-        ├── static/
-        └── templates/
+        
