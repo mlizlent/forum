@@ -1,21 +1,73 @@
 package router
 
-func NewRouter(db *sql.DB) http.Handler {
-    mux := http.NewServeMux()
+import (
+	"net/http"
 
-    // Public routes
-    mux.HandleFunc("/",              handlers.HomeGET(db))
-    mux.HandleFunc("/register",      handlers.Register(db))
-    mux.HandleFunc("/login",         handlers.Login(db))
-    mux.HandleFunc("/post/",         handlers.PostGET(db))   // /post/{id}
+	"forum/handlers"
+	"forum/middleware"
+)
 
-    // Protected routes
-    mux.HandleFunc("/logout",        middleware.RequireAuth(handlers.Logout(db)))
-    mux.HandleFunc("/post/create",   middleware.RequireAuth(handlers.CreatePost(db)))
-    mux.HandleFunc("/post/comment/", middleware.RequireAuth(handlers.CreateCommentPOST(db)))
-    mux.HandleFunc("/post/react/",   middleware.RequireAuth(handlers.ReactToPost(db)))
-    mux.HandleFunc("/comment/react/",middleware.RequireAuth(handlers.ReactToComment(db)))
+func NewRouter() http.Handler {
+	mux := http.NewServeMux()
 
-    // Wrap entire mux with global middleware
-    return middleware.LoadUser(db, mux)
+	//  Public routes 
+	// LoadUser runs on all routes so templates know if user is logged in
+	mux.HandleFunc("/", middleware.Chain(
+		handlers.HomeGET,
+		middleware.Logging(),
+		middleware.Method("GET"),
+	))
+
+	mux.HandleFunc("/register", middleware.Chain(
+		handlers.Register,
+		middleware.Logging(),
+	))
+
+	mux.HandleFunc("/login", middleware.Chain(
+		handlers.Login,
+		middleware.Logging(),
+	))
+
+	mux.HandleFunc("/post/", middleware.Chain(
+		handlers.PostGET,
+		middleware.Logging(),
+		middleware.Method("GET"),
+	))
+
+	// Protected routes (require login) 
+	mux.HandleFunc("/logout", middleware.Chain(
+		handlers.Logout,
+		middleware.Logging(),
+		middleware.RequireAuth,
+	))
+
+	mux.HandleFunc("/post/create", middleware.Chain(
+		handlers.CreatePost,
+		middleware.Logging(),
+		middleware.RequireAuth,
+	))
+
+	mux.HandleFunc("/post/comment/", middleware.Chain(
+		handlers.CreateCommentPOST,
+		middleware.Logging(),
+		middleware.RequireAuth,
+		middleware.Method("POST"),
+	))
+
+	mux.HandleFunc("/post/react/", middleware.Chain(
+		handlers.ReactToPost,
+		middleware.Logging(),
+		middleware.RequireAuth,
+		middleware.Method("POST"),
+	))
+
+	mux.HandleFunc("/comment/react/", middleware.Chain(
+		handlers.ReactToComment,
+		middleware.Logging(),
+		middleware.RequireAuth,
+		middleware.Method("POST"),
+	))
+
+	// wrap entire mux with LoadUser so every handler has user context
+	return middleware.LoadUser(mux.ServeHTTP)
 }
