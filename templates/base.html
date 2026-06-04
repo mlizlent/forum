@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Forum{% endblock %}</title>
+    <!-- Path to your customized CSS file -->
+    <link rel="stylesheet" href="../static/css/base.css">
+    <!-- FontAwesome for iconography -->
+    <link rel="stylesheet" href="https://cloudflare.com">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="brand-logo">
+                <i class="fa-regular fa-comment-dots"></i>
+                <span>Forum</span>
+            </a>
+            <div class="auth-group">
+                <a href="#" class="btn-login">Login</a>
+                <a href="#" class="btn-register">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="layout-container">
+        
+        <!-- Permanent Left Sidebar -->
+        <aside class="sidebar">
+            <div>
+                <h2 class="sidebar-title">Filters</h2>
+                <a href="#" class="filter-pill-active">
+                    <i class="fa-solid fa-house-chimney"></i>
+                    <span>All Posts</span>
+                </a>
+            </div>
+
+            <div>
+                <h2 class="sidebar-title">Categories</h2>
+                <nav class="category-nav">
+                    <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">General</span></a>
+                    <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Technology</span></a>
+                    <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Gaming</span></a>
+                    <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Science</span></a>
+                    <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Art</span></a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Dynamic Main Segment Grid -->
+        <main>
+            {% block content %}
+            <!-- index.html structure gets injected here -->
+            {% endblock %}
+        </main>
+
+    </div>
+
+    <!-- Sticky Floating Action Widget -->
+    <button class="floating-help">
+        <i class="fa-solid fa-question">?</i>
+    </button>
+
+</body>
+</html>
