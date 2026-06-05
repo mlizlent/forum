@@ -1,46 +1,54 @@
-{% extends "base.html" %}
-
-{% block title %}Forum - Home{% endblock %}
+{{ define "title" }}Forum - Home{{ end }}
 
 {{ define "content" }}
 
-<link rel="stylesheet" href="../static/css/index.css">
+<link rel="stylesheet" href="/static/css/index.css">
 
 <section class="post-feed">
 
-```
-<article class="post-card">
-    <div class="vote-column">
-        <button class="vote-btn">▲</button>
-        <span class="vote-score">40</span>
-        <button class="vote-btn">▼</button>
-    </div>
+    {{ range .Posts }}
+    <article class="post-card">
 
-    <div class="post-content">
+        <div class="vote-column">
+            <button class="vote-btn">▲</button>
 
-        <div class="post-tags">
-            <span class="tag">#General</span>
+            <span class="vote-score">
+                {{ .Likes }}
+            </span>
+
+            <button class="vote-btn">▼</button>
         </div>
 
-        <h2 class="post-title">
-            <a href="#">Welcome to the Forum!</a>
-        </h2>
+        <div class="post-content">
 
-        <p class="post-excerpt">
-            This is a modern web forum with user authentication, posts,
-            comments, and interaction features. Feel free to explore and
-            engage with the community.
-        </p>
+            <div class="post-tags">
+                {{ range .Categories }}
+                <span class="tag">#{{ . }}</span>
+                {{ end }}
+            </div>
 
-        <div class="post-meta">
-            <span>Posted by Admin</span>
-            <span>2 days ago</span>
-            <span>5 comments</span>
+            <h2 class="post-title">
+                <a href="/post/{{ .ID }}">{{ .Title }}</a>
+            </h2>
+
+            <p class="post-excerpt">
+                {{ .Content }}
+            </p>
+
+            <div class="post-meta">
+                <span>
+                    Posted by {{ .AuthorName }}
+                </span>
+
+                <span>
+                    {{ .CommentCount }} comments
+                </span>
+            </div>
+
         </div>
 
-    </div>
-</article>
-```
+    </article>
+    {{ end }}
 
 </section>
 
