@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Forum - Home{% endblock %}
+
+{{ define "content" }}
+
+<link rel="stylesheet" href="../static/css/index.css">
+
+<section class="post-feed">
+
+```
+<article class="post-card">
+    <div class="vote-column">
+        <button class="vote-btn">▲</button>
+        <span class="vote-score">40</span>
+        <button class="vote-btn">▼</button>
+    </div>
+
+    <div class="post-content">
+
+        <div class="post-tags">
+            <span class="tag">#General</span>
+        </div>
+
+        <h2 class="post-title">
+            <a href="#">Welcome to the Forum!</a>
+        </h2>
+
+        <p class="post-excerpt">
+            This is a modern web forum with user authentication, posts,
+            comments, and interaction features. Feel free to explore and
+            engage with the community.
+        </p>
+
+        <div class="post-meta">
+            <span>Posted by Admin</span>
+            <span>2 days ago</span>
+            <span>5 comments</span>
+        </div>
+
+    </div>
+</article>
+```
+
+</section>
+
+{{ end }}
