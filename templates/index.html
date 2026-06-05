@@ -1,5 +1,3 @@
-{{ define "title" }}Forum - Home{{ end }}
-
 {{ define "content" }}
 
 <link rel="stylesheet" href="/static/css/index.css">
@@ -10,40 +8,28 @@
     <article class="post-card">
 
         <div class="vote-column">
-            <button class="vote-btn">▲</button>
-
-            <span class="vote-score">
-                {{ .Likes }}
-            </span>
-
-            <button class="vote-btn">▼</button>
+            <button>▲</button>
+            <span>{{ .Likes }}</span>
+            <button>▼</button>
         </div>
 
         <div class="post-content">
 
             <div class="post-tags">
                 {{ range .Categories }}
-                <span class="tag">#{{ . }}</span>
+                    <span>#{{ . }}</span>
                 {{ end }}
             </div>
 
-            <h2 class="post-title">
+            <h2>
                 <a href="/post/{{ .ID }}">{{ .Title }}</a>
             </h2>
 
-            <p class="post-excerpt">
-                {{ .Content }}
-            </p>
+            <p>{{ .Content }}</p>
 
-            <div class="post-meta">
-                <span>
-                    Posted by {{ .AuthorName }}
-                </span>
-
-                <span>
-                    {{ .CommentCount }} comments
-                </span>
-            </div>
+            <small>
+                {{ .AuthorName }} • {{ .CommentCount }} comments
+            </small>
 
         </div>
 
