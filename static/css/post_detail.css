@@ -1,0 +1,185 @@
+.post-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    color: #111827;
+}
+
+.post-card,
+.comment-form-card,
+.comment-card,
+.empty-comments {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.post-card {
+    display: flex;
+    gap: 16px;
+    padding: 24px;
+}
+
+.vote-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 48px;
+}
+
+.vote-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.vote-btn:hover {
+    color: #111827;
+}
+
+.vote-score {
+    font-weight: 600;
+}
+
+.post-content {
+    flex: 1;
+}
+
+.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.tag {
+    background: #f3f4f6;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.post-title {
+    margin: 0 0 16px;
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.post-body {
+    line-height: 1.8;
+    margin-bottom: 24px;
+    white-space: pre-wrap;
+}
+
+.post-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #6b7280;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.comment-form-card {
+    padding: 24px;
+}
+
+.comment-form-card h2 {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.comment-form-card textarea {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+
+    padding: 12px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+
+    box-sizing: border-box;
+
+    font: inherit;
+}
+
+.submit-comment-btn {
+    margin-top: 12px;
+
+    background: #111827;
+    color: white;
+
+    border: none;
+
+    border-radius: 8px;
+
+    padding: 10px 18px;
+
+    cursor: pointer;
+}
+
+.submit-comment-btn:hover {
+    background: #1f2937;
+}
+
+.login-prompt {
+    background: #f3f4f6;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.comments-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.comments-section h2 {
+    margin: 0;
+}
+
+.comment-card {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+}
+
+.comment-votes {
+    min-width: 40px;
+}
+
+.comment-content {
+    flex: 1;
+}
+
+.comment-content p {
+    margin-top: 0;
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+.comment-meta {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.empty-comments {
+    padding: 32px;
+    text-align: center;
+    color: #6b7280;
+}

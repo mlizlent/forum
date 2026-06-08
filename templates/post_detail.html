@@ -1,0 +1,142 @@
+{{ define "content" }}
+
+<link rel="stylesheet" href="/static/css/post_detail.css">
+
+<section class="post-detail">
+
+    <a href="/" class="back-link">
+        ← Back to posts
+    </a>
+
+    <article class="post-card">
+
+        <div class="vote-column">
+            <button class="vote-btn">▲</button>
+
+            <span class="vote-score">
+                {{ .Post.Likes }}
+            </span>
+
+            <button class="vote-btn">▼</button>
+        </div>
+
+        <div class="post-content">
+
+            <div class="post-tags">
+                {{ range .Post.Categories }}
+                    <span class="tag">
+                        #{{ . }}
+                    </span>
+                {{ end }}
+            </div>
+
+            <h1 class="post-title">
+                {{ .Post.Title }}
+            </h1>
+
+            <div class="post-body">
+                {{ .Post.Content }}
+            </div>
+
+            <div class="post-meta">
+                <span>
+                    Posted by {{ .Post.AuthorName }}
+                </span>
+
+                <span>
+                    {{ len .Comments }} comments
+                </span>
+            </div>
+
+        </div>
+
+    </article>
+
+    {{ if .CurrentUser }}
+
+    <section class="comment-form-card">
+
+        <h2>Add a comment</h2>
+
+        <form method="POST" action="/post/{{ .Post.ID }}/comment">
+
+            <textarea
+                name="content"
+                placeholder="Share your thoughts..."
+                required>
+            </textarea>
+
+            <button type="submit" class="submit-comment-btn">
+                Post Comment
+            </button>
+
+        </form>
+
+    </section>
+
+    {{ else }}
+
+    <section class="login-prompt">
+        Please login to add comments
+    </section>
+
+    {{ end }}
+
+    <section class="comments-section">
+
+        <h2>
+            {{ len .Comments }}
+            Comments
+        </h2>
+
+        {{ if .Comments }}
+
+            {{ range .Comments }}
+
+            <article class="comment-card">
+
+                <div class="vote-column comment-votes">
+
+                    <button class="vote-btn">▲</button>
+
+                    <span class="vote-score">
+                        {{ .Likes }}
+                    </span>
+
+                    <button class="vote-btn">▼</button>
+
+                </div>
+
+                <div class="comment-content">
+
+                    <p>
+                        {{ .Content }}
+                    </p>
+
+                    <div class="comment-meta">
+
+                        <span>
+                            {{ .AuthorName }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {{ end }}
+
+        {{ else }}
+
+            <div class="empty-comments">
+                No comments yet. Be the first to share your thoughts!
+            </div>
+
+        {{ end }}
+
+    </section>
+
+</section>
+
+{{ end }}
