@@ -8,28 +8,39 @@
     <article class="post-card">
 
         <div class="vote-column">
-            <button>▲</button>
-            <span>{{ .Likes }}</span>
-            <button>▼</button>
+            <button class="vote-btn">▲</button>
+
+            <span class="vote-score">
+                {{ .Likes }}
+            </span>
+
+            <button class="vote-btn">▼</button>
         </div>
 
         <div class="post-content">
 
             <div class="post-tags">
                 {{ range .Categories }}
-                    <span>#{{ . }}</span>
+                    <span class="tag">
+                        #{{ . }}
+                    </span>
                 {{ end }}
             </div>
 
-            <h2>
-                <a href="/post/{{ .ID }}">{{ .Title }}</a>
+            <h2 class="post-title">
+                <a href="/post/{{ .ID }}">
+                    {{ .Title }}
+                </a>
             </h2>
 
-            <p>{{ .Content }}</p>
+            <p class="post-excerpt">
+                {{ .Content }}
+            </p>
 
-            <small>
-                {{ .AuthorName }} • {{ .CommentCount }} comments
-            </small>
+            <div class="post-meta">
+                <span>{{ .AuthorName }}</span>
+                <span>{{ .CommentCount }} comments</span>
+            </div>
 
         </div>
 
