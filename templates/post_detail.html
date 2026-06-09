@@ -1,4 +1,4 @@
-{{ define "content" }}
+{{ define "post_detail" }}
 
 <link rel="stylesheet" href="/static/css/post_detail.css">
 
@@ -11,13 +11,14 @@
     <article class="post-card">
 
         <div class="vote-column">
-            <button class="vote-btn">▲</button>
+            <!-- simple navigation placeholders -->
+            <button class="vote-btn" onclick="location.href='/post/{{ .Post.ID }}/upvote'">▲</button>
 
             <span class="vote-score">
                 {{ .Post.Likes }}
             </span>
 
-            <button class="vote-btn">▼</button>
+            <button class="vote-btn" onclick="location.href='/post/{{ .Post.ID }}/downvote'">▼</button>
         </div>
 
         <div class="post-content">
@@ -53,88 +54,52 @@
     </article>
 
     {{ if .CurrentUser }}
-
     <section class="comment-form-card">
-
         <h2>Add a comment</h2>
-
         <form method="POST" action="/post/{{ .Post.ID }}/comment">
-
             <textarea
                 name="content"
                 placeholder="Share your thoughts..."
                 required>
             </textarea>
-
             <button type="submit" class="submit-comment-btn">
                 Post Comment
             </button>
-
         </form>
-
     </section>
-
     {{ else }}
-
     <section class="login-prompt">
         Please login to add comments
     </section>
-
     {{ end }}
 
     <section class="comments-section">
-
-        <h2>
-            {{ len .Comments }}
-            Comments
-        </h2>
+        <h2>{{ len .Comments }} Comments</h2>
 
         {{ if .Comments }}
-
             {{ range .Comments }}
-
             <article class="comment-card">
 
                 <div class="vote-column comment-votes">
-
-                    <button class="vote-btn">▲</button>
-
-                    <span class="vote-score">
-                        {{ .Likes }}
-                    </span>
-
-                    <button class="vote-btn">▼</button>
-
+                    <button class="vote-btn" onclick="location.href='/comment/{{ .ID }}/upvote'">▲</button>
+                    <span class="vote-score">{{ .Likes }}</span>
+                    <button class="vote-btn" onclick="location.href='/comment/{{ .ID }}/downvote'">▼</button>
                 </div>
 
                 <div class="comment-content">
-
-                    <p>
-                        {{ .Content }}
-                    </p>
-
+                    <p>{{ .Content }}</p>
                     <div class="comment-meta">
-
-                        <span>
-                            {{ .AuthorName }}
-                        </span>
-
+                        <span>{{ .AuthorName }}</span>
                     </div>
-
                 </div>
 
             </article>
-
             {{ end }}
-
         {{ else }}
-
             <div class="empty-comments">
                 No comments yet. Be the first to share your thoughts!
             </div>
-
         {{ end }}
-
     </section>
 
 </section>

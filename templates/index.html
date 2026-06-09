@@ -1,50 +1,51 @@
-{{ define "content" }}
+{{ define "index" }}
 
 <link rel="stylesheet" href="/static/css/index.css">
 
 <section class="post-feed">
 
     {{ range .Posts }}
-    <article class="post-card">
+    <a href="/post/{{ .ID }}" class="post-card-link">
+        <article class="post-card">
 
-        <div class="vote-column">
-            <button class="vote-btn">▲</button>
+            <div class="vote-column">
+                <!-- Place holder links -->
+                <button class="vote-btn" onclick="location.href='/post/{{ .ID }}/upvote'">▲</button>
 
-            <span class="vote-score">
-                {{ .Likes }}
-            </span>
+                <span class="vote-score">
+                    {{ .Likes }}
+                </span>
 
-            <button class="vote-btn">▼</button>
-        </div>
-
-        <div class="post-content">
-
-            <div class="post-tags">
-                {{ range .Categories }}
-                    <span class="tag">
-                        #{{ . }}
-                    </span>
-                {{ end }}
+                <button class="vote-btn" onclick="location.href='/post/{{ .ID }}/downvote'">▼</button>
             </div>
 
-            <h2 class="post-title">
-                <a href="/post/{{ .ID }}">
+            <div class="post-content">
+
+                <div class="post-tags">
+                    {{ range .Categories }}
+                        <span class="tag">
+                            #{{ . }}
+                        </span>
+                    {{ end }}
+                </div>
+
+                <h2 class="post-title">
                     {{ .Title }}
-                </a>
-            </h2>
+                </h2>
 
-            <p class="post-excerpt">
-                {{ .Content }}
-            </p>
+                <p class="post-excerpt">
+                    {{ .Content }}
+                </p>
 
-            <div class="post-meta">
-                <span>{{ .AuthorName }}</span>
-                <span>{{ .CommentCount }} comments</span>
+                <div class="post-meta">
+                    <span>{{ .AuthorName }}</span>
+                    <span>{{ .CommentCount }} comments</span>
+                </div>
+
             </div>
 
-        </div>
-
-    </article>
+        </article>
+    </a>
     {{ end }}
 
 </section>
