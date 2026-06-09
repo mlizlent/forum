@@ -129,12 +129,6 @@ main {
 }
 
 /* Navigation Categories */
-.category-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
 .category-link {
     display: flex;
     align-items: center;
@@ -150,15 +144,6 @@ main {
 .category-link:hover {
     background-color: #f3f4f6;
     color: #111827;
-}
-
-.category-hash {
-    color: #9ca3af;
-    font-weight: 400;
-}
-
-.category-name {
-    font-weight: 500;
 }
 
 /* Floating Action Utilities */
