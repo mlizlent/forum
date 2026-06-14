@@ -22,11 +22,8 @@ func AuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		// validate session
-		isValidSession := validateSession(sessionCookie.Value)
-
-		// if invalid, reject
-		if !isValidSession {
+		// TODO: move session  validation to auth service once implemented
+		if !validateSession(sessionCookie.Value) {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
