@@ -9,8 +9,16 @@ func AuthMiddleware(next http.Handler) http.Handler {
 
 		// get session cookie
 		sessionCookie, err := r.Cookie("session_id")
-		if err != nil {
+
+		// if no cookie, reject
+		if err == http.ErrNoCookie {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+
+		// if other error, return internal server error
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 
