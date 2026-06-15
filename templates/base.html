@@ -24,12 +24,60 @@
                         <a href="/profile/{{ .CurrentUser.ID }}" class="btn-login">{{ .CurrentUser.Username }}</a>
                         <a href="/logout" class="btn-login">Logout</a>
                     {{ else }}
-                        <a href="/login" class="btn-login">Login</a>
-                        <a href="/register" class="btn-register">Register</a>
+                        <a href="#login-modal" class="btn-login">Login</a>
+                        <a href="#register-modal" class="btn-register">Register</a>
                     {{ end }}
                 </div>
             </div>
         </header>
+
+        {{ if not .CurrentUser }}
+            <section id="login-modal" class="auth-modal" aria-labelledby="login-title">
+                <a href="#" class="auth-modal-backdrop" aria-label="Close login form"></a>
+                <div class="auth-modal-panel" role="dialog" aria-modal="true">
+                    <div class="auth-modal-header">
+                        <h2 id="login-title">Login</h2>
+                        <a href="#" class="auth-modal-close" aria-label="Close login form">&times;</a>
+                    </div>
+
+                    <form class="auth-form" action="/login" method="post">
+                        <label for="login-email">Email</label>
+                        <input id="login-email" type="email" name="email" autocomplete="email" required>
+
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+
+                        <button type="submit" class="auth-submit">Login</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="register-modal" class="auth-modal" aria-labelledby="register-title">
+                <a href="#" class="auth-modal-backdrop" aria-label="Close register form"></a>
+                <div class="auth-modal-panel" role="dialog" aria-modal="true">
+                    <div class="auth-modal-header">
+                        <h2 id="register-title">Register</h2>
+                        <a href="#" class="auth-modal-close" aria-label="Close register form">&times;</a>
+                    </div>
+
+                    <form class="auth-form" action="/register" method="post">
+                        <label for="register-username">Username</label>
+                        <input id="register-username" type="text" name="username" autocomplete="username" required>
+
+                        <label for="register-email">Email</label>
+                        <input id="register-email" type="email" name="email" autocomplete="email" required>
+
+                        <label for="register-password">Password</label>
+                        <input id="register-password" type="password" name="password" autocomplete="new-password" required>
+
+                        <label for="register-confirm-password">Confirm Password</label>
+                        <input id="register-confirm-password" type="password" name="confirm_password" autocomplete="new-password" required>
+
+                        <button type="submit" class="auth-submit">Register</button>
+                    </form>
+                </div>
+            </section>
+        {{ end }}
 
         <!-- Main Layout Container -->
         <div class="layout-container">
