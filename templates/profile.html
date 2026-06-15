@@ -1,0 +1,50 @@
+{{ define "profile" }}
+
+<link rel="stylesheet" href="/static/css/profile.css">
+
+<section class="profile-page">
+    <header class="profile-header">
+        <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}" alt="{{ .ProfileUser.Username }} profile picture">
+
+        <div class="profile-identity">
+            <h1>{{ .ProfileUser.Username }}</h1>
+            <a href="mailto:{{ .ProfileUser.Email }}">{{ .ProfileUser.Email }}</a>
+        </div>
+    </header>
+
+    <section class="profile-section">
+        <div class="profile-section-header">
+            <h2>Posts</h2>
+            <span>{{ len .Posts }}</span>
+        </div>
+
+        {{ if .Posts }}
+            <div class="profile-list">
+                {{ range .Posts }}
+                    <article class="profile-post">
+                        <div class="post-tags">
+                            {{ range .Categories }}
+                                <span class="tag">#{{ . }}</span>
+                            {{ end }}
+                        </div>
+
+                        <h3>
+                            <a href="/post/{{ .ID }}">{{ .Title }}</a>
+                        </h3>
+
+                        <p>{{ .Content }}</p>
+
+                        <div class="profile-meta">
+                            <span>{{ .Likes }} likes</span>
+                            <span>{{ .CommentCount }} comments</span>
+                        </div>
+                    </article>
+                {{ end }}
+            </div>
+        {{ else }}
+            <p class="empty-state">No posts yet.</p>
+        {{ end }}
+    </section>
+</section>
+
+{{ end }}

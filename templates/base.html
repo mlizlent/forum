@@ -4,7 +4,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{{ block title }}Forum{{ end }}</title>
+        <title>{{ block "title" . }}Forum{{ end }}</title>
         <!-- Path to your customized CSS file -->
         <link rel="stylesheet" href="../static/css/base.css">
         <!-- FontAwesome for iconography -->
@@ -112,11 +112,18 @@
 
             <!-- Dynamic Main Segment Grid -->
             <main>
-                {{ block "index" . }}{{ end }}
-                {{ block "post_detail" . }}{{ end }}
-                {{ block "create_post" . }}{{ end }}
+                {{ if eq .Page "index" }}
+                    {{ template "index" . }}
+                {{ else if eq .Page "post_detail" }}
+                    {{ template "post_detail" . }}
+                {{ else if eq .Page "create_post" }}
+                    {{ template "create_post" . }}
+                {{ else if eq .Page "profile" }}
+                    {{ template "profile" . }}
+                {{ end }}
             </main>
 
         </div>
     </body>
 </html>
+{{ end }}
