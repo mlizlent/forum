@@ -45,6 +45,63 @@
             <p class="empty-state">No posts yet.</p>
         {{ end }}
     </section>
+
+    <section class="profile-section">
+        <div class="profile-section-header">
+            <h2>Comments</h2>
+            <span>{{ len .Comments }}</span>
+        </div>
+
+        {{ if .Comments }}
+            <div class="profile-list">
+                {{ range .Comments }}
+                    <article class="profile-comment">
+                        <p>{{ .Content }}</p>
+
+                        <div class="profile-meta">
+                            <a href="/post/{{ .PostID }}">{{ .PostTitle }}</a>
+                            <span>{{ .Likes }} likes</span>
+                        </div>
+                    </article>
+                {{ end }}
+            </div>
+        {{ else }}
+            <p class="empty-state">No comments yet.</p>
+        {{ end }}
+    </section>
+    <section class="profile-section">
+        <div class="profile-section-header">
+            <h2>Liked Posts</h2>
+            <span>{{ len .LikedPosts }}</span>
+        </div>
+
+        {{ if .LikedPosts }}
+            <div class="profile-list">
+                {{ range .LikedPosts }}
+                    <article class="profile-post">
+                        <div class="post-tags">
+                            {{ range .Categories }}
+                                <span class="tag">#{{ . }}</span>
+                            {{ end }}
+                        </div>
+
+                        <h3>
+                            <a href="/post/{{ .ID }}">{{ .Title }}</a>
+                        </h3>
+
+                        <p>{{ .Content }}</p>
+
+                        <div class="profile-meta">
+                            <span>By {{ .AuthorName }}</span>
+                            <span>{{ .Likes }} likes</span>
+                        </div>
+                    </article>
+                {{ end }}
+            </div>
+        {{ else }}
+            <p class="empty-state">No liked posts yet.</p>
+        {{ end }}
+    </section>
 </section>
 
 {{ end }}
