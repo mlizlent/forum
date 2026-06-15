@@ -19,8 +19,14 @@
                     <span>Forum</span>
                 </a>
                 <div class="auth-group">
-                    <a href="#" class="btn-login">Login</a>
-                    <a href="#" class="btn-register">Register</a>
+                    {{ if .CurrentUser }}
+                        <a href="/post/create" class="btn-register">New Post</a>
+                        <a href="/profile/{{ .CurrentUser.ID }}" class="btn-login">{{ .CurrentUser.Username }}</a>
+                        <a href="/logout" class="btn-login">Logout</a>
+                    {{ else }}
+                        <a href="/login" class="btn-login">Login</a>
+                        <a href="/register" class="btn-register">Register</a>
+                    {{ end }}
                 </div>
             </div>
         </header>
@@ -32,27 +38,35 @@
             <aside class="sidebar">
                 <div>
                     <h2 class="sidebar-title">Filters</h2>
-                    <a href="#" class="filter-pill-active">
+                    <a href="/" class="filter-pill-active">
                         <i class="fa-solid fa-house-chimney"></i>
                         <span>All Posts</span>
                     </a>
+                    {{ if .CurrentUser }}
+                        <a href="/my-posts" class="category-link">
+                            <i class="fa-solid fa-file"></i>
+                            My Posts
+                        </a>
+                        <a href="/liked" class="category-link">
+                            <i class="fa-solid fa-heart"></i>
+                            Liked Posts
+                        </a>
+                    {{ end }}
                 </div>
 
                 <div>
                     <h2 class="sidebar-title">Categories</h2>
-                    <nav class="category-nav">
-                        <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">General</span></a>
-                        <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Technology</span></a>
-                        <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Gaming</span></a>
-                        <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Science</span></a>
-                        <a href="#" class="category-link"><span class="category-hash">#</span><span class="category-name">Art</span></a>
-                    </nav>
+                    {{ range .Categories }}
+                        <a href="/?category={{ . }}" class="category-link"># {{ . }}</a>
+                    {{ end }}
                 </div>
             </aside>
 
             <!-- Dynamic Main Segment Grid -->
             <main>
                 {{ block "index" . }}{{ end }}
+                {{ block "post_detail" . }}{{ end }}
+                {{ block "create_post" . }}{{ end }}
             </main>
 
         </div>
