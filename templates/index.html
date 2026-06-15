@@ -3,7 +3,11 @@
 <link rel="stylesheet" href="/static/css/index.css">
 
 <section class="post-feed">
+    <header class="feed-header">
+        <h1>{{ .FeedTitle }}</h1>
+    </header>
 
+    {{ if .Posts }}
     {{ range .Posts }}
     <a href="/post/{{ .ID }}" class="post-card-link">
         <article class="post-card">
@@ -46,6 +50,11 @@
 
         </article>
     </a>
+    {{ end }}
+    {{ else }}
+    <div class="empty-feed">
+        No posts to show yet.
+    </div>
     {{ end }}
 
 </section>

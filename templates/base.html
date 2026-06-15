@@ -86,16 +86,16 @@
             <aside class="sidebar">
                 <div>
                     <h2 class="sidebar-title">Filters</h2>
-                    <a href="/" class="filter-pill-active">
+                    <a href="/" class="{{ if eq .ActiveFeed "all" }}filter-pill-active{{ else }}category-link{{ end }}">
                         <i class="fa-solid fa-house-chimney"></i>
                         <span>All Posts</span>
                     </a>
                     {{ if .CurrentUser }}
-                        <a href="/my-posts" class="category-link">
+                        <a href="/my-posts" class="{{ if eq .ActiveFeed "my-posts" }}filter-pill-active{{ else }}category-link{{ end }}">
                             <i class="fa-solid fa-file"></i>
                             My Posts
                         </a>
-                        <a href="/liked" class="category-link">
+                        <a href="/liked" class="{{ if eq .ActiveFeed "liked" }}filter-pill-active{{ else }}category-link{{ end }}">
                             <i class="fa-solid fa-heart"></i>
                             Liked Posts
                         </a>
