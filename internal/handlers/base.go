@@ -659,11 +659,13 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	h.Templates.ExecuteTemplate(w, "profile", map[string]interface{}{
-		"Username":  username,
-		"Email":     email,
-		"CreatedAt": createdAt,
-		"Posts":     userPosts,
-		"User":      h.GetUser(r),
+		"ProfileUser": map[string]interface{}{
+			"Username":       username,
+			"Email":          email,
+			"ProfilePicture": "",
+		},
+		"Posts": userPosts,
+		"User":  h.GetUser(r),
 	})
 }
 
