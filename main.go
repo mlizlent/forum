@@ -7,6 +7,7 @@ import (
 
 	"forum/internal/database"
 	"forum/internal/handlers"
+	"forum/internal/middleware"
 	"forum/internal/router"
 	"forum/internal/services"
 )
@@ -19,19 +20,22 @@ func main() {
 	}
 	defer db.Close()
 
-	// 2. Initialize Services (Stubs for now)
+	// 2. Initialize Session Database
+	middleware.InitSessionDB(db)
+
+	// 3. Initialize Services (Stubs for now)
 	authService := &services.StubAuthService{}
 	postService := &services.StubPostService{}
 	commentService := &services.StubCommentService{}
 	reactionService := &services.StubReactionService{}
 
-	// 3. Initialize Handlers
-	h := handlers.NewHandler(authService, postService, commentService, reactionService)
+	// 4. Initialize Handlers
+	h := handlers.NewHandler(db, authService, postService, commentService, reactionService)
 
-	// 4. Initialize Router
+	// 5. Initialize Router
 	r := router.NewRouter(h)
 
-	// 5. Start Server
+	// 6. Start Server
 	srv := &http.Server{
 		Addr:         ":8080",
 		Handler:      r,

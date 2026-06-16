@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"errors"
 	"forum/internal/models"
 	"forum/internal/services"
@@ -8,7 +9,10 @@ import (
 	"log"
 	"net/http"
 	"path/filepath"
+	"strings"
 	"time"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 var (
@@ -17,6 +21,7 @@ var (
 )
 
 type Handler struct {
+	DB              *sql.DB
 	AuthService     services.AuthService
 	PostService     services.PostService
 	CommentService  services.CommentService
@@ -34,13 +39,14 @@ type PageData struct {
 	Posts       []models.Post
 }
 
-func NewHandler(auth services.AuthService, post services.PostService, comment services.CommentService, reaction services.ReactionService) *Handler {
+func NewHandler(db *sql.DB, auth services.AuthService, post services.PostService, comment services.CommentService, reaction services.ReactionService) *Handler {
 	tmpl, err := template.ParseGlob(filepath.Join("templates", "*.html"))
 	if err != nil {
 		log.Fatalf("Error parsing templates: %v", err)
 	}
 
 	return &Handler{
+		DB:              db,
 		AuthService:     auth,
 		PostService:     post,
 		CommentService:  comment,
@@ -107,6 +113,45 @@ func (h *Handler) SetSessionCookie(w http.ResponseWriter, session *models.Sessio
 	})
 }
 
+func (h *Handler) userExistsByEmail(email string) (bool, error) {
+	var id int
+	err := h.DB.QueryRow("SELECT id FROM users WHERE email = ?", email).Scan(&id)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (h *Handler) userExistsByUsername(username string) (bool, error) {
+	var id int
+	err := h.DB.QueryRow("SELECT id FROM users WHERE username = ?", username).Scan(&id)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (h *Handler) createUser(email, username, password string) error {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+
+	_, err = h.DB.Exec(
+		"INSERT INTO users (email, username, password) VALUES (?, ?, ?)",
+		email,
+		username,
+		string(hashedPassword),
+	)
+	return err
+}
+
 func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 	data := PageData{
 		Title:      "Home",
@@ -129,7 +174,49 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Register Stub"))
+	if r.Method != http.MethodPost {
+		http.ServeFile(w, r, "templates/register.html")
+		return
+	}
+
+	email := strings.TrimSpace(r.FormValue("email"))
+	username := strings.TrimSpace(r.FormValue("username"))
+	password := r.FormValue("password")
+
+	if email == "" || username == "" || password == "" {
+		http.Error(w, "email, username and password are required", http.StatusBadRequest)
+		return
+	}
+
+	emailTaken, err := h.userExistsByEmail(email)
+	if err != nil {
+		log.Printf("error checking email existence: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	if emailTaken {
+		http.Error(w, "email already taken", http.StatusBadRequest)
+		return
+	}
+
+	usernameTaken, err := h.userExistsByUsername(username)
+	if err != nil {
+		log.Printf("error checking username existence: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	if usernameTaken {
+		http.Error(w, "username already taken", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.createUser(email, username, password); err != nil {
+		log.Printf("error creating user: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
