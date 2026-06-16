@@ -20,19 +20,13 @@ func main() {
 	defer db.Close()
 
 	// 2. Initialize Services (Stubs for now)
-	// In a real application, you would pass the DB to real service implementations.
 	authService := &services.StubAuthService{}
 	postService := &services.StubPostService{}
 	commentService := &services.StubCommentService{}
 	reactionService := &services.StubReactionService{}
 
 	// 3. Initialize Handlers
-	h := &handlers.Handler{
-		AuthService:     authService,
-		PostService:     postService,
-		CommentService:  commentService,
-		ReactionService: reactionService,
-	}
+	h := handlers.NewHandler(authService, postService, commentService, reactionService)
 
 	// 4. Initialize Router
 	r := router.NewRouter(h)
