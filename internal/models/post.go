@@ -3,12 +3,14 @@ package models
 import "time"
 
 type Post struct {
-    ID         int
-    UserID     int
-    Title      string
-    Content    string
-    Categories []Category
-    Likes      int
-    Dislikes   int
-    CreatedAt  time.Time
+    ID           int
+    UserID       int
+    Title        string
+    Content      string
+    Categories   []string // Changed to []string for simplicity in template
+    Likes        int
+    Dislikes     int
+    AuthorName   string
+    CommentCount int
+    CreatedAt    time.Time
 }
