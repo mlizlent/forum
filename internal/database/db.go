@@ -33,7 +33,7 @@ func InitDB(filepath string) (*sql.DB, error) {
 }
 
 func RunSchema(db *sql.DB) error {
-    schema, err := os.ReadFile("database/schema.sql")
+    schema, err := os.ReadFile("internal/database/schema.sql")
     if err != nil {
         return fmt.Errorf("could not read schema.sql: %w", err)
     }
