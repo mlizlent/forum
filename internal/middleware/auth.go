@@ -57,17 +57,16 @@ func LoadUser(next http.HandlerFunc) http.Handler {
 
 		// 2. Query database to validate session
 		var session models.Session
-		var userID int
 		var username string
 		var email string
 
 		err = sessionDB.QueryRow(`
-			SELECT s.id, s.user_id, s.expires_at, u.username, u.email 
+			SELECT s.id, s.user_id, s.token, s.expires_at, u.username, u.email 
 			FROM sessions s 
 			JOIN users u ON s.user_id = u.id 
-			WHERE s.id = ?
-		`, cookie.Value).Scan(&session.ID, &userID, &session.ExpiresAt, &username, &email)
-
+			WHERE s.token = ?
+		`, cookie.Value).
+			Scan(&session.ID, &session.UserID, &session.Token, &session.ExpiresAt, &username, &email)
 		if err != nil {
 			// Session not found or query error, continue without user
 			next.ServeHTTP(w, r)
@@ -83,7 +82,7 @@ func LoadUser(next http.HandlerFunc) http.Handler {
 
 		// 4. Create User object and add to context
 		user := &models.User{
-			ID:       userID,
+			ID:       session.UserID,
 			Username: username,
 			Email:    email,
 		}

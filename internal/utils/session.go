@@ -1,90 +1,37 @@
-package main 
+package utils
 
 import (
-	"fmt"
-	"os"
 	"net/http"
-	"github.com/gorilla/sessions"
+	"time"
 )
 
-var store *sessions.CookieStore
+const SessionCookieName = "session_token"
 
-func init() {
-    key := []byte(os.Getenv("SESSION_SECRET"))
-	if len(key) == 0 {
-		panic("SESSION_SECRET environment variable is not set")
-	}
-    store = sessions.NewCookieStore(key)
-    store.Options = &sessions.Options{
-        Path:     "/",
-        MaxAge:   86400,
-        HttpOnly: true,
-        SameSite: http.SameSiteStrictMode,
-    }
-}
-func secret(w http.ResponseWriter, r *http.Request) {
-	session, err := store.Get(r, "forum-session")
-	if err != nil {
-		http.Error(w, "Session error", http.StatusInternalServerError)
-		return
-	}
-	// check if the user is authenticated
-	if auth, ok := session.Values["authenticated"].(bool); !ok || !auth {
-		http.Error(w, "Not registered", http.StatusForbidden)
-		return
-	}
-
-	// print secret message
-	fmt.Fprintln(w, "The forum is big")
+func SetSessionCookie(w http.ResponseWriter, token string, expiresAt time.Time) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     SessionCookieName,
+		Value:    token,
+		Path:     "/",
+		Expires:  expiresAt,
+		HttpOnly: true,
+	})
 }
 
-// parse form, query DB, then assign
-func login(w http.ResponseWriter, r *http.Request) {
-	 if r.Method != http.MethodPost {
-        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
-
-    email    := r.FormValue("email")
-    password := r.FormValue("password")
-
-	user, err := repository.GetUserByEmail(email) // DB lookup
-    if err != nil || user.Password != password {
-        http.Error(w, "Invalid credentials", http.StatusUnauthorized)
-        return
-    }
-
-	session, err := store.Get(r, "forum-session")
-	if err != nil {
-		http.Error(w, "Session error", http.StatusInternalServerError)
-		return
-	}
-
-	//set user as authenticated
-	session.Values["authenticated"] = true
-	session.Values["userID"]        = user.ID
-	session.Values["username"]      = user.Username
-
-	if err := session.Save(r, w); err != nil {
-		http.Error(w, "Could not save session", http.StatusInternalServerError)
-		return
-	}
-
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+func ClearSessionCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     SessionCookieName,
+		Value:    "",
+		Path:     "/",
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+		HttpOnly: true,
+	})
 }
 
-func logout(w http.ResponseWriter, r *http.Request) {
-	session, err := store.Get(r, "forum-session")
+func GetSessionToken(r *http.Request) (string, error) {
+	cookie, err := r.Cookie(SessionCookieName)
 	if err != nil {
-		http.Error(w, "Session error", http.StatusInternalServerError)
-		return
+		return "", err
 	}
-
-	session.Options.MaxAge = -1  // delete the cookie
-	if err := session.Save(r, w); err != nil {
-		http.Error(w, "Could not clear session", http.StatusInternalServerError)
-		return
-	}
-
-	 http.Redirect(w, r, "/login", http.StatusSeeOther)
+	return cookie.Value, nil
 }

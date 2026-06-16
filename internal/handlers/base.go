@@ -196,6 +196,11 @@ func (h *Handler) createSession(userID int) (*models.Session, error) {
 	}, nil
 }
 
+func (h *Handler) deleteSessionByToken(token string) error {
+	_, err := h.DB.Exec("DELETE FROM sessions WHERE token = ?", token)
+	return err
+}
+
 func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 	data := PageData{
 		Title:      "Home",
@@ -315,7 +320,12 @@ func (h *Handler) PostGET(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Logout Stub"))
+	cookie, err := r.Cookie("session_token")
+	if err == nil {
+		h.deleteSessionByToken(cookie.Value)
+	}
+	h.SetSessionCookie(w, nil)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func (h *Handler) CreatePost(w http.ResponseWriter, r *http.Request) {

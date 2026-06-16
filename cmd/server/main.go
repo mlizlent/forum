@@ -1,17 +1,13 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 	"forum/internal/database"
 	"forum/internal/handlers"
-	"forum/internal/models"
-	"forum/internal/router"
-	"forum/internal/utils"
+	"forum/internal/services"
 	"forum/internal/middleware"
-	"forum/templates"
-	"forum/static/css"
+	"forum/internal/router"
 )
 func main() {
 	// 1. Initialize Database

@@ -23,8 +23,8 @@ func main() {
 	// 2. Initialize Session Database
 	middleware.InitSessionDB(db)
 
-	// 3. Initialize Services (Stubs for now)
-	authService := &services.StubAuthService{}
+	// 3. Initialize Services
+	authService := &services.DBAuthService{DB: db}
 	postService := &services.StubPostService{}
 	commentService := &services.StubCommentService{}
 	reactionService := &services.StubReactionService{}
