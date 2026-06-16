@@ -25,36 +25,11 @@
 }
 
 .post-card {
-    display: flex;
-    gap: 16px;
-    padding: 24px;
-}
-
-.vote-column {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    min-width: 48px;
-}
-
-.vote-btn {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    color: #6b7280;
-}
-
-.vote-btn:hover {
-    color: #111827;
-}
-
-.vote-score {
-    font-weight: 600;
+    overflow: hidden;
 }
 
 .post-content {
-    flex: 1;
+    padding: 24px 24px 18px;
 }
 
 .post-tags {
@@ -90,6 +65,49 @@
     color: #6b7280;
     padding-top: 16px;
     border-top: 1px solid #e5e7eb;
+}
+
+.post-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 12px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.post-action-btn,
+.comment-action-btn {
+    min-height: 40px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #65676b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.post-action-btn:hover,
+.comment-action-btn:hover {
+    background: #f2f3f5;
+    color: #1877f2;
+}
+
+.action-icon {
+    width: 18px;
+    text-align: center;
+    flex: 0 0 auto;
+}
+
+.action-count {
+    color: #6b7280;
+    font-weight: 500;
 }
 
 .comment-form-card {
@@ -145,17 +163,11 @@
 }
 
 .comment-card {
-    display: flex;
-    gap: 16px;
     padding: 20px;
 }
 
-.comment-votes {
-    min-width: 40px;
-}
-
 .comment-content {
-    flex: 1;
+    min-width: 0;
 }
 
 .comment-content p {
@@ -169,8 +181,36 @@
     color: #6b7280;
 }
 
+.comment-actions {
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.comment-action-btn {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 13px;
+}
+
 .empty-comments {
     padding: 32px;
     text-align: center;
     color: #6b7280;
+}
+
+@media (max-width: 640px) {
+    .post-content {
+        padding: 20px 20px 14px;
+    }
+
+    .post-title {
+        font-size: 24px;
+    }
+
+    .post-action-btn {
+        font-size: 13px;
+        gap: 6px;
+    }
 }

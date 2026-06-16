@@ -9,20 +9,8 @@
 
     {{ if .Posts }}
     {{ range .Posts }}
-    <a href="/post/{{ .ID }}" class="post-card-link">
-        <article class="post-card">
-
-            <div class="vote-column">
-                <!-- Place holder links -->
-                <button class="vote-btn" onclick="location.href='/post/{{ .ID }}/upvote'">▲</button>
-
-                <span class="vote-score">
-                    {{ .Likes }}
-                </span>
-
-                <button class="vote-btn" onclick="location.href='/post/{{ .ID }}/downvote'">▼</button>
-            </div>
-
+    <article class="post-card">
+        <a href="/post/{{ .ID }}" class="post-card-link">
             <div class="post-content">
 
                 <div class="post-tags">
@@ -47,9 +35,22 @@
                 </div>
 
             </div>
+        </a>
 
-        </article>
-    </a>
+        <div class="post-actions" aria-label="Post actions">
+            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}/upvote'">
+                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                <span>Like</span>
+                <span class="action-count">{{ .Likes }}</span>
+            </button>
+
+            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}'">
+                <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
+                <span>Comment</span>
+                <span class="action-count">{{ .CommentCount }}</span>
+            </button>
+        </div>
+    </article>
     {{ end }}
     {{ else }}
     <div class="empty-feed">

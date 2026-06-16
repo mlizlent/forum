@@ -9,18 +9,6 @@
     </a>
 
     <article class="post-card">
-
-        <div class="vote-column">
-            <!-- simple navigation placeholders -->
-            <button class="vote-btn" onclick="location.href='/post/{{ .Post.ID }}/upvote'">▲</button>
-
-            <span class="vote-score">
-                {{ .Post.Likes }}
-            </span>
-
-            <button class="vote-btn" onclick="location.href='/post/{{ .Post.ID }}/downvote'">▼</button>
-        </div>
-
         <div class="post-content">
 
             <div class="post-tags">
@@ -51,6 +39,20 @@
 
         </div>
 
+        <div class="post-actions" aria-label="Post actions">
+            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .Post.ID }}/upvote'">
+                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                <span>Like</span>
+                <span class="action-count">{{ .Post.Likes }}</span>
+            </button>
+
+            <a class="post-action-btn" href="#comments">
+                <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
+                <span>Comment</span>
+                <span class="action-count">{{ len .Comments }}</span>
+            </a>
+        </div>
+
     </article>
 
     {{ if .CurrentUser }}
@@ -73,24 +75,25 @@
     </section>
     {{ end }}
 
-    <section class="comments-section">
+    <section id="comments" class="comments-section">
         <h2>{{ len .Comments }} Comments</h2>
 
         {{ if .Comments }}
             {{ range .Comments }}
             <article class="comment-card">
-
-                <div class="vote-column comment-votes">
-                    <button class="vote-btn" onclick="location.href='/comment/{{ .ID }}/upvote'">▲</button>
-                    <span class="vote-score">{{ .Likes }}</span>
-                    <button class="vote-btn" onclick="location.href='/comment/{{ .ID }}/downvote'">▼</button>
-                </div>
-
                 <div class="comment-content">
                     <p>{{ .Content }}</p>
                     <div class="comment-meta">
                         <span>{{ .AuthorName }}</span>
                     </div>
+                </div>
+
+                <div class="comment-actions" aria-label="Comment actions">
+                    <button class="comment-action-btn" type="button" onclick="location.href='/comment/{{ .ID }}/upvote'">
+                        <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                        <span>Like</span>
+                        <span class="action-count">{{ .Likes }}</span>
+                    </button>
                 </div>
 
             </article>
