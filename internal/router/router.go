@@ -3,66 +3,69 @@ package router
 import (
 	"net/http"
 
-	"forum/handlers"
-	"forum/middleware"
+	"forum/internal/handlers"
+	"forum/internal/middleware"
 )
 
-func NewRouter() http.Handler {
+func NewRouter(h *handlers.Handler) http.Handler {
 	mux := http.NewServeMux()
+
+	// Static files
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	//  Public routes 
 	// LoadUser runs on all routes so templates know if user is logged in
 	mux.HandleFunc("/", middleware.Chain(
-		handlers.HomeGET,
+		h.HomeGET,
 		middleware.Logging(),
 		middleware.Method("GET"),
 	))
 
 	mux.HandleFunc("/register", middleware.Chain(
-		handlers.Register,
+		h.Register,
 		middleware.Logging(),
 	))
 
 	mux.HandleFunc("/login", middleware.Chain(
-		handlers.Login,
+		h.Login,
 		middleware.Logging(),
 	))
 
 	mux.HandleFunc("/post/", middleware.Chain(
-		handlers.PostGET,
+		h.PostGET,
 		middleware.Logging(),
 		middleware.Method("GET"),
 	))
 
 	// Protected routes (require login) 
 	mux.HandleFunc("/logout", middleware.Chain(
-		handlers.Logout,
+		h.Logout,
 		middleware.Logging(),
 		middleware.RequireAuth,
 	))
 
 	mux.HandleFunc("/post/create", middleware.Chain(
-		handlers.CreatePost,
+		h.CreatePost,
 		middleware.Logging(),
 		middleware.RequireAuth,
 	))
 
 	mux.HandleFunc("/post/comment/", middleware.Chain(
-		handlers.CreateCommentPOST,
+		h.CreateCommentPOST,
 		middleware.Logging(),
 		middleware.RequireAuth,
 		middleware.Method("POST"),
 	))
 
 	mux.HandleFunc("/post/react/", middleware.Chain(
-		handlers.ReactToPost,
+		h.ReactToPost,
 		middleware.Logging(),
 		middleware.RequireAuth,
 		middleware.Method("POST"),
 	))
 
 	mux.HandleFunc("/comment/react/", middleware.Chain(
-		handlers.ReactToComment,
+		h.ReactToComment,
 		middleware.Logging(),
 		middleware.RequireAuth,
 		middleware.Method("POST"),

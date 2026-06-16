@@ -4,30 +4,30 @@ import (
 	"net/http"
 )
 
-func AuthMiddleware(next http.Handler) http.Handler {
+type contextKey string
+
+const UserKey contextKey = "user"
+
+func RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
-		// get session cookie
-		sessionCookie, err := r.Cookie("session_id")
-
-		// if no cookie, reject
-		if err == http.ErrNoCookie {
+		user := r.Context().Value(UserKey)
+		if user == nil {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
+		next.ServeHTTP(w, r)
+	})
+}
 
-		// if other error, return internal server error
-		if err != nil {
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			return
-		}
-
-		// TODO: move session  validation to auth service once implemented
-		if !validateSession(sessionCookie.Value) {
-			http.Error(w, "Unauthorized", http.StatusUnauthorized)
-			return
-		}
-
+func LoadUser(next http.HandlerFunc) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// This is a placeholder. In a real app, you would:
+		// 1. Get session token from cookie
+		// 2. Validate session and get user
+		// 3. Add user to context
+		
+		// For now, we'll just call next. 
+		// Real implementation should be added when AuthService is fully integrated.
 		next.ServeHTTP(w, r)
 	})
 }
