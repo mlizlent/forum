@@ -3,12 +3,14 @@ package main
 import (
 	"log"
 	"net/http"
+	"time"
+
 	"forum/internal/database"
 	"forum/internal/handlers"
-	"forum/internal/services"
-	"forum/internal/middleware"
 	"forum/internal/router"
+	"forum/internal/services"
 )
+
 func main() {
 	// 1. Initialize Database
 	db, err := database.InitDB("forum.db")
@@ -19,18 +21,13 @@ func main() {
 
 	// 2. Initialize Services (Stubs for now)
 	// In a real application, you would pass the DB to real service implementations.
-	authService := &services.StubAuthService{}
+	authService := &services.DBAuthService{DB: db}
 	postService := &services.StubPostService{}
 	commentService := &services.StubCommentService{}
 	reactionService := &services.StubReactionService{}
 
-	// 3. Initialize Handlers
-	h := &handlers.Handler{
-		AuthService:     authService,
-		PostService:     postService,
-		CommentService:  commentService,
-		ReactionService: reactionService,
-	}
+	// 4. Initialize Handlers
+	h := handlers.NewHandler(db, authService, postService, commentService, reactionService)
 
 	// 4. Initialize Router
 	r := router.NewRouter(h)
