@@ -3,7 +3,8 @@ package models
 import "time"
 
 type Session struct {
-	ID        string
+	ID        int
+	Token     string
 	UserID    int
 	ExpiresAt time.Time
 }

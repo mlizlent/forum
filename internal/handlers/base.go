@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"errors"
+	"forum/internal/middleware"
 	"forum/internal/models"
 	"forum/internal/services"
 	"html/template"
@@ -12,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gofrs/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -81,8 +83,10 @@ func (h *Handler) Authenticate(r *http.Request) (*models.User, error) {
 }
 
 func (h *Handler) GetUser(r *http.Request) *models.User {
-	user, _ := h.Authenticate(r)
-	return user
+	if user, ok := r.Context().Value(middleware.UserKey).(*models.User); ok {
+		return user
+	}
+	return nil
 }
 
 func (h *Handler) RequireMethod(w http.ResponseWriter, r *http.Request, method string) bool {
@@ -106,7 +110,7 @@ func (h *Handler) SetSessionCookie(w http.ResponseWriter, session *models.Sessio
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_token",
-		Value:    session.ID,
+		Value:    session.Token,
 		Path:     "/",
 		Expires:  session.ExpiresAt,
 		HttpOnly: true,
@@ -152,6 +156,46 @@ func (h *Handler) createUser(email, username, password string) error {
 	return err
 }
 
+func (h *Handler) getUserByEmail(email string) (*models.User, error) {
+	user := &models.User{}
+	err := h.DB.QueryRow("SELECT id, email, username, password, created_at FROM users WHERE email = ?", email).
+		Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
+}
+
+func (h *Handler) createSession(userID int) (*models.Session, error) {
+	token, err := uuid.NewV4()
+	if err != nil {
+		return nil, err
+	}
+	expiresAt := time.Now().Add(24 * time.Hour)
+
+	result, err := h.DB.Exec(
+		"INSERT INTO sessions (user_id, token, expires_at) VALUES (?, ?, ?)",
+		userID,
+		token.String(),
+		expiresAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	sessionID, err := result.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.Session{
+		ID:        int(sessionID),
+		Token:     token.String(),
+		UserID:    userID,
+		ExpiresAt: expiresAt,
+	}, nil
+}
+
 func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 	data := PageData{
 		Title:      "Home",
@@ -175,16 +219,22 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.ServeFile(w, r, "templates/register.html")
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 
 	email := strings.TrimSpace(r.FormValue("email"))
 	username := strings.TrimSpace(r.FormValue("username"))
-	password := r.FormValue("password")
+	password := strings.TrimSpace(r.FormValue("password"))
+	confirmPassword := strings.TrimSpace(r.FormValue("confirm_password"))
 
-	if email == "" || username == "" || password == "" {
+	if email == "" || username == "" || password == "" || confirmPassword == "" {
 		http.Error(w, "email, username and password are required", http.StatusBadRequest)
+		return
+	}
+
+	if password != confirmPassword {
+		http.Error(w, "passwords do not match", http.StatusBadRequest)
 		return
 	}
 
@@ -220,7 +270,44 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Login Stub"))
+	if r.Method != http.MethodPost {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
+	email := strings.TrimSpace(r.FormValue("email"))
+	password := r.FormValue("password")
+
+	if email == "" || password == "" {
+		http.Error(w, "email and password are required", http.StatusBadRequest)
+		return
+	}
+
+	user, err := h.getUserByEmail(email)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "invalid credentials", http.StatusUnauthorized)
+			return
+		}
+		log.Printf("error fetching user: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
+		http.Error(w, "invalid credentials", http.StatusUnauthorized)
+		return
+	}
+
+	session, err := h.createSession(user.ID)
+	if err != nil {
+		log.Printf("error creating session: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	h.SetSessionCookie(w, session)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func (h *Handler) PostGET(w http.ResponseWriter, r *http.Request) {
