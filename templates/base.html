@@ -1,0 +1,129 @@
+{{ define "base" }}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ block "title" . }}Forum{{ end }}</title>
+        <!-- Path to your customized CSS file -->
+        <link rel="stylesheet" href="../static/css/base.css">
+        <!-- FontAwesome for iconography -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    </head>
+    <body>
+
+        <!-- Top Navigation Bar -->
+        <header class="navbar">
+            <div class="navbar-container">
+                <a href="/" class="brand-logo">
+                    <span>Forum</span>
+                </a>
+                <div class="auth-group">
+                    {{ if .CurrentUser }}
+                        <a href="/post/create" class="btn-register">New Post</a>
+                        <a href="/profile/{{ .CurrentUser.ID }}" class="btn-login">{{ .CurrentUser.Username }}</a>
+                        <a href="/logout" class="btn-login">Logout</a>
+                    {{ else }}
+                        <a href="#login-modal" class="btn-login">Login</a>
+                        <a href="#register-modal" class="btn-register">Register</a>
+                    {{ end }}
+                </div>
+            </div>
+        </header>
+
+        {{ if not .CurrentUser }}
+            <section id="login-modal" class="auth-modal" aria-labelledby="login-title">
+                <a href="#" class="auth-modal-backdrop" aria-label="Close login form"></a>
+                <div class="auth-modal-panel" role="dialog" aria-modal="true">
+                    <div class="auth-modal-header">
+                        <h2 id="login-title">Login</h2>
+                        <a href="#" class="auth-modal-close" aria-label="Close login form">&times;</a>
+                    </div>
+
+                    <form class="auth-form" action="/login" method="post">
+                        <label for="login-email">Email</label>
+                        <input id="login-email" type="email" name="email" autocomplete="email" required>
+
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+
+                        <button type="submit" class="auth-submit">Login</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="register-modal" class="auth-modal" aria-labelledby="register-title">
+                <a href="#" class="auth-modal-backdrop" aria-label="Close register form"></a>
+                <div class="auth-modal-panel" role="dialog" aria-modal="true">
+                    <div class="auth-modal-header">
+                        <h2 id="register-title">Register</h2>
+                        <a href="#" class="auth-modal-close" aria-label="Close register form">&times;</a>
+                    </div>
+
+                    <form class="auth-form" action="/register" method="post">
+                        <label for="register-username">Username</label>
+                        <input id="register-username" type="text" name="username" autocomplete="username" required>
+
+                        <label for="register-email">Email</label>
+                        <input id="register-email" type="email" name="email" autocomplete="email" required>
+
+                        <label for="register-password">Password</label>
+                        <input id="register-password" type="password" name="password" autocomplete="new-password" required>
+
+                        <label for="register-confirm-password">Confirm Password</label>
+                        <input id="register-confirm-password" type="password" name="confirm_password" autocomplete="new-password" required>
+
+                        <button type="submit" class="auth-submit">Register</button>
+                    </form>
+                </div>
+            </section>
+        {{ end }}
+
+        <!-- Main Layout Container -->
+        <div class="layout-container">
+            
+            <!-- Permanent Left Sidebar -->
+            <aside class="sidebar">
+                <div>
+                    <h2 class="sidebar-title">Filters</h2>
+                    <a href="/" class="{{ if eq .ActiveFeed "all" }}filter-pill-active{{ else }}category-link{{ end }}">
+                        <i class="fa-solid fa-house-chimney"></i>
+                        <span>All Posts</span>
+                    </a>
+                    {{ if .CurrentUser }}
+                        <a href="/my-posts" class="{{ if eq .ActiveFeed "my-posts" }}filter-pill-active{{ else }}category-link{{ end }}">
+                            <i class="fa-solid fa-file"></i>
+                            My Posts
+                        </a>
+                        <a href="/liked" class="{{ if eq .ActiveFeed "liked" }}filter-pill-active{{ else }}category-link{{ end }}">
+                            <i class="fa-solid fa-heart"></i>
+                            Liked Posts
+                        </a>
+                    {{ end }}
+                </div>
+
+                <div>
+                    <h2 class="sidebar-title">Categories</h2>
+                    {{ range .Categories }}
+                        <a href="/?category={{ . }}" class="category-link"># {{ . }}</a>
+                    {{ end }}
+                </div>
+            </aside>
+
+            <!-- Dynamic Main Segment Grid -->
+            <main>
+                {{ if eq .Page "index" }}
+                    {{ template "index" . }}
+                {{ else if eq .Page "post_detail" }}
+                    {{ template "post_detail" . }}
+                {{ else if eq .Page "create_post" }}
+                    {{ template "create_post" . }}
+                {{ else if eq .Page "profile" }}
+                    {{ template "profile" . }}
+                {{ end }}
+            </main>
+
+        </div>
+    </body>
+</html>
+{{ end }}

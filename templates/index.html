@@ -1,0 +1,63 @@
+{{ define "index" }}
+
+<link rel="stylesheet" href="/static/css/index.css">
+
+<section class="post-feed">
+    <header class="feed-header">
+        <h1>{{ .FeedTitle }}</h1>
+    </header>
+
+    {{ if .Posts }}
+    {{ range .Posts }}
+    <article class="post-card">
+        <a href="/post/{{ .ID }}" class="post-card-link">
+            <div class="post-content">
+
+                <div class="post-tags">
+                    {{ range .Categories }}
+                        <span class="tag">
+                            #{{ . }}
+                        </span>
+                    {{ end }}
+                </div>
+
+                <h2 class="post-title">
+                    {{ .Title }}
+                </h2>
+
+                <p class="post-excerpt">
+                    {{ .Content }}
+                </p>
+
+                <div class="post-meta">
+                    <span>{{ .AuthorName }}</span>
+                    <span>{{ .CommentCount }} comments</span>
+                </div>
+
+            </div>
+        </a>
+
+        <div class="post-actions" aria-label="Post actions">
+            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}/upvote'">
+                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                <span>Like</span>
+                <span class="action-count">{{ .Likes }}</span>
+            </button>
+
+            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}'">
+                <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
+                <span>Comment</span>
+                <span class="action-count">{{ .CommentCount }}</span>
+            </button>
+        </div>
+    </article>
+    {{ end }}
+    {{ else }}
+    <div class="empty-feed">
+        No posts to show yet.
+    </div>
+    {{ end }}
+
+</section>
+
+{{ end }}

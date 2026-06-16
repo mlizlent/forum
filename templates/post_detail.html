@@ -1,0 +1,110 @@
+{{ define "post_detail" }}
+
+<link rel="stylesheet" href="/static/css/post_detail.css">
+
+<section class="post-detail">
+
+    <a href="/" class="back-link">
+        ← Back to posts
+    </a>
+
+    <article class="post-card">
+        <div class="post-content">
+
+            <div class="post-tags">
+                {{ range .Post.Categories }}
+                    <span class="tag">
+                        #{{ . }}
+                    </span>
+                {{ end }}
+            </div>
+
+            <h1 class="post-title">
+                {{ .Post.Title }}
+            </h1>
+
+            <div class="post-body">
+                {{ .Post.Content }}
+            </div>
+
+            <div class="post-meta">
+                <span>
+                    Posted by {{ .Post.AuthorName }}
+                </span>
+
+                <span>
+                    {{ len .Comments }} comments
+                </span>
+            </div>
+
+        </div>
+
+        <div class="post-actions" aria-label="Post actions">
+            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .Post.ID }}/upvote'">
+                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                <span>Like</span>
+                <span class="action-count">{{ .Post.Likes }}</span>
+            </button>
+
+            <a class="post-action-btn" href="#comments">
+                <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
+                <span>Comment</span>
+                <span class="action-count">{{ len .Comments }}</span>
+            </a>
+        </div>
+
+    </article>
+
+    {{ if .CurrentUser }}
+    <section class="comment-form-card">
+        <h2>Add a comment</h2>
+        <form method="POST" action="/post/{{ .Post.ID }}/comment">
+            <textarea
+                name="content"
+                placeholder="Share your thoughts..."
+                required>
+            </textarea>
+            <button type="submit" class="submit-comment-btn">
+                Post Comment
+            </button>
+        </form>
+    </section>
+    {{ else }}
+    <section class="login-prompt">
+        Please login to add comments
+    </section>
+    {{ end }}
+
+    <section id="comments" class="comments-section">
+        <h2>{{ len .Comments }} Comments</h2>
+
+        {{ if .Comments }}
+            {{ range .Comments }}
+            <article class="comment-card">
+                <div class="comment-content">
+                    <p>{{ .Content }}</p>
+                    <div class="comment-meta">
+                        <span>{{ .AuthorName }}</span>
+                    </div>
+                </div>
+
+                <div class="comment-actions" aria-label="Comment actions">
+                    <button class="comment-action-btn" type="button" onclick="location.href='/comment/{{ .ID }}/upvote'">
+                        <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                        <span>Like</span>
+                        <span class="action-count">{{ .Likes }}</span>
+                    </button>
+                </div>
+
+            </article>
+            {{ end }}
+        {{ else }}
+            <div class="empty-comments">
+                No comments yet. Be the first to share your thoughts!
+            </div>
+        {{ end }}
+    </section>
+
+</section>
+
+{{ end }}
