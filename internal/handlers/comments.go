@@ -44,7 +44,8 @@ func (h *Handler) CreateCommentPOST(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) {
 	rows, err := h.DB.Query(`
-		SELECT c.id, c.user_id, c.content, c.created_at, u.username
+		SELECT c.id, c.user_id, c.content, c.created_at, u.username,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'like'), 0) as likes
 		FROM comments c
 		JOIN users u ON c.user_id = u.id
 		WHERE c.post_id = ?
@@ -58,18 +59,21 @@ func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) 
 	var comments []map[string]interface{}
 	for rows.Next() {
 		var id, userID int
+		var likes int
 		var content, username string
 		var createdAt time.Time
-		err := rows.Scan(&id, &userID, &content, &createdAt, &username)
+		err := rows.Scan(&id, &userID, &content, &createdAt, &username, &likes)
 		if err != nil {
 			return nil, err
 		}
 		comments = append(comments, map[string]interface{}{
-			"ID":        id,
-			"UserID":    userID,
-			"Content":   content,
-			"Username":  username,
-			"CreatedAt": createdAt,
+			"ID":         id,
+			"UserID":     userID,
+			"Content":    content,
+			"Username":   username,
+			"AuthorName": username,
+			"Likes":      likes,
+			"CreatedAt":  createdAt,
 		})
 	}
 	return comments, rows.Err()

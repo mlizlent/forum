@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"net/http"
@@ -40,13 +41,15 @@ func (h *Handler) TogglePostReaction(w http.ResponseWriter, r *http.Request) {
 		dbReactionType = "dislike"
 	}
 
-	_, err = h.DB.Exec(`
-		INSERT OR REPLACE INTO reactions (user_id, target_id, target_type, type)
-		VALUES (?, ?, 'post', ?)
-	`, user.ID, postID, dbReactionType)
-	if err != nil {
+	if err := h.toggleReaction(user.ID, postID, "post", dbReactionType); err != nil {
 		log.Printf("error toggling reaction: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	referer := r.Referer()
+	if referer != "" {
+		http.Redirect(w, r, referer, http.StatusSeeOther)
 		return
 	}
 
@@ -86,11 +89,7 @@ func (h *Handler) ToggleCommentReaction(w http.ResponseWriter, r *http.Request) 
 		dbReactionType = "dislike"
 	}
 
-	_, err = h.DB.Exec(`
-		INSERT OR REPLACE INTO reactions (user_id, target_id, target_type, type)
-		VALUES (?, ?, 'comment', ?)
-	`, user.ID, commentID, dbReactionType)
-	if err != nil {
+	if err := h.toggleReaction(user.ID, commentID, "comment", dbReactionType); err != nil {
 		log.Printf("error toggling reaction: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
@@ -103,4 +102,30 @@ func (h *Handler) ToggleCommentReaction(w http.ResponseWriter, r *http.Request) 
 	} else {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
+}
+
+func (h *Handler) toggleReaction(userID, targetID int, targetType, reactionType string) error {
+	var existingType string
+	err := h.DB.QueryRow(`
+		SELECT type
+		FROM reactions
+		WHERE user_id = ? AND target_id = ? AND target_type = ?
+	`, userID, targetID, targetType).Scan(&existingType)
+	if err != nil && err != sql.ErrNoRows {
+		return err
+	}
+
+	if existingType == reactionType {
+		_, err = h.DB.Exec(`
+			DELETE FROM reactions
+			WHERE user_id = ? AND target_id = ? AND target_type = ?
+		`, userID, targetID, targetType)
+		return err
+	}
+
+	_, err = h.DB.Exec(`
+		INSERT OR REPLACE INTO reactions (user_id, target_id, target_type, type)
+		VALUES (?, ?, ?, ?)
+	`, userID, targetID, targetType, reactionType)
+	return err
 }

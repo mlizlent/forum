@@ -38,11 +38,13 @@
         </a>
 
         <div class="post-actions" aria-label="Post actions">
-            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}/upvote'">
-                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
-                <span>Like</span>
-                <span class="action-count">{{ .Likes }}</span>
-            </button>
+            <form class="post-action-form" method="POST" action="/post/{{ .ID }}/upvote">
+                <button class="post-action-btn" type="submit">
+                    <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                    <span>Like</span>
+                    <span class="action-count">{{ .Likes }}</span>
+                </button>
+            </form>
 
             <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}'">
                 <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>

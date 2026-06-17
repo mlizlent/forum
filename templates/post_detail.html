@@ -40,11 +40,13 @@
         </div>
 
         <div class="post-actions" aria-label="Post actions">
-            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .Post.ID }}/upvote'">
-                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
-                <span>Like</span>
-                <span class="action-count">{{ .Post.Likes }}</span>
-            </button>
+            <form class="post-action-form" method="POST" action="/post/{{ .Post.ID }}/upvote">
+                <button class="post-action-btn" type="submit">
+                    <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                    <span>Like</span>
+                    <span class="action-count">{{ .Post.Likes }}</span>
+                </button>
+            </form>
 
             <a class="post-action-btn" href="#comments">
                 <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
@@ -89,11 +91,13 @@
                 </div>
 
                 <div class="comment-actions" aria-label="Comment actions">
-                    <button class="comment-action-btn" type="button" onclick="location.href='/comment/{{ .ID }}/upvote'">
-                        <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
-                        <span>Like</span>
-                        <span class="action-count">{{ .Likes }}</span>
-                    </button>
+                    <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/upvote">
+                        <button class="comment-action-btn" type="submit">
+                            <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                            <span>Like</span>
+                            <span class="action-count">{{ .Likes }}</span>
+                        </button>
+                    </form>
                 </div>
 
             </article>

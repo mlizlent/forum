@@ -162,9 +162,9 @@ func (h *Handler) PostGET(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	h.Templates.ExecuteTemplate(w, "post_detail", map[string]interface{}{
-		"Post":     post,
-		"Comments": comments,
-		"User":     data.CurrentUser,
+		"Post":        post,
+		"Comments":    comments,
+		"CurrentUser": data.CurrentUser,
 	})
 }
 

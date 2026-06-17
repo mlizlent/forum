@@ -75,8 +75,15 @@
     border-top: 1px solid #e5e7eb;
 }
 
+.post-action-form,
+.comment-action-form {
+    display: flex;
+    margin: 0;
+}
+
 .post-action-btn,
 .comment-action-btn {
+    width: 100%;
     min-height: 40px;
     border: none;
     border-radius: 6px;
