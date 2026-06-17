@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 )
 
 func (h *Handler) CreateCommentPOST(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +59,7 @@ func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) 
 	for rows.Next() {
 		var id, userID int
 		var content, username string
-		var createdAt interface{} // Using interface{} to handle potential time parsing variations
+		var createdAt time.Time
 		err := rows.Scan(&id, &userID, &content, &createdAt, &username)
 		if err != nil {
 			return nil, err
