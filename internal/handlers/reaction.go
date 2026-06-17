@@ -59,7 +59,8 @@ func (h *Handler) ToggleCommentReaction(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	reactionType := r.FormValue("type") // "like" or "dislike"
+	// "like" or "dislike"
+	reactionType := r.FormValue("type")
 	if reactionType != "like" && reactionType != "dislike" {
 		RenderError(w, r, "Invalid Reaction Type", http.StatusBadRequest)
 		return
