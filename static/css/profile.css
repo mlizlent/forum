@@ -34,7 +34,7 @@
 
 .profile-identity h1 {
     margin: 0 0 6px;
-    color: #111827;
+    color: #c2410c;
     font-size: 30px;
     line-height: 1.2;
 }
@@ -46,7 +46,7 @@
 }
 
 .profile-identity a:hover {
-    color: #111827;
+    color: #9a3412;
 }
 
 .profile-section {
@@ -63,7 +63,7 @@
 
 .profile-section-header h2 {
     margin: 0;
-    color: #111827;
+    color: #c2410c;
     font-size: 20px;
     line-height: 1.3;
 }
@@ -76,7 +76,7 @@
     justify-content: center;
     border-radius: 999px;
     background: #f3f4f6;
-    color: #374151;
+    color: #15803d;
     font-size: 13px;
     font-weight: 600;
 }
@@ -105,7 +105,7 @@
     background: #f3f4f6;
     border-radius: 6px;
     padding: 4px 8px;
-    color: #374151;
+    color: #15803d;
     font-size: 12px;
 }
 
@@ -117,13 +117,13 @@
 
 .profile-post h3 a,
 .profile-meta a {
-    color: #111827;
+    color: #c2410c;
     text-decoration: none;
 }
 
 .profile-post h3 a:hover,
 .profile-meta a:hover {
-    color: #2563eb;
+    color: #ea580c;
 }
 
 .profile-post p,

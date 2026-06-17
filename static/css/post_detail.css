@@ -12,7 +12,7 @@
 }
 
 .back-link:hover {
-    color: #111827;
+    color: #9a3412;
 }
 
 .post-card,
@@ -44,6 +44,7 @@
     border-radius: 6px;
     padding: 4px 8px;
     font-size: 12px;
+    color: #15803d;
 }
 
 .post-title {
@@ -103,7 +104,7 @@
 .post-action-btn:hover,
 .comment-action-btn:hover {
     background: #f2f3f5;
-    color: #1877f2;
+    color: #ea580c;
 }
 
 .action-icon {
@@ -139,7 +140,7 @@
 
 .submit-comment-btn {
     margin-top: 12px;
-    background: #111827;
+    background: #ea580c;
     color: white;
     border: none;
     border-radius: 8px;
@@ -148,7 +149,7 @@
 }
 
 .submit-comment-btn:hover {
-    background: #1f2937;
+    background: #9a3412;
 }
 
 .login-prompt {
