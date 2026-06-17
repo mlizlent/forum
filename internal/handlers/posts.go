@@ -1,0 +1,244 @@
+package handlers
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"strings"
+	"time"
+
+	"forum/internal/models"
+)
+
+func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
+	posts, err := h.getAllPosts()
+	if err != nil {
+		log.Printf("error fetching posts: %v", err)
+		posts = []models.Post{}
+	}
+
+	data := PageData{
+		Title:      "Home",
+		ActiveFeed: "all",
+		FeedTitle:  "All Posts",
+		Posts:      posts,
+	}
+	h.Render(w, r, "index", data)
+}
+
+func (h *Handler) getAllPosts() ([]models.Post, error) {
+	rows, err := h.DB.Query(`
+		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username, 
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
+		FROM posts p
+		JOIN users u ON p.user_id = u.id
+		ORDER BY p.created_at DESC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.Post
+	for rows.Next() {
+		var post models.Post
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
+			&post.AuthorName, &post.Likes, &post.CommentCount)
+		if err != nil {
+			return nil, err
+		}
+		post.Categories = []string{"General"}
+		posts = append(posts, post)
+	}
+	return posts, rows.Err()
+}
+
+func (h *Handler) getPostByID(postID int) (*models.Post, error) {
+	var post models.Post
+
+	err := h.DB.QueryRow(`
+		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
+		FROM posts p
+		JOIN users u ON p.user_id = u.id
+		WHERE p.id = ?
+	`, postID).Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
+		&post.AuthorName, &post.Likes, &post.CommentCount)
+	if err != nil {
+		return nil, err
+	}
+	post.Categories = []string{"General"}
+	return &post, nil
+}
+
+func (h *Handler) createPost(userID int, title, content string) (*models.Post, error) {
+	result, err := h.DB.Exec(
+		"INSERT INTO posts (user_id, title, content) VALUES (?, ?, ?)",
+		userID, title, content,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	postID, err := result.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+
+	return h.getPostByID(int(postID))
+}
+
+func (h *Handler) CreatePostGET(w http.ResponseWriter, r *http.Request) {
+	data := PageData{Title: "Create Post"}
+	h.Render(w, r, "create_post", data)
+}
+
+func (h *Handler) CreatePostPOST(w http.ResponseWriter, r *http.Request) {
+	user := h.GetUser(r)
+	if user == nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	title := strings.TrimSpace(r.FormValue("title"))
+	content := strings.TrimSpace(r.FormValue("content"))
+
+	if title == "" || content == "" {
+		http.Error(w, "title and content are required", http.StatusBadRequest)
+		return
+	}
+
+	post, err := h.createPost(user.ID, title, content)
+	if err != nil {
+		log.Printf("error creating post: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/post/"+fmt.Sprintf("%d", post.ID), http.StatusSeeOther)
+}
+
+func (h *Handler) PostGET(w http.ResponseWriter, r *http.Request) {
+	parts := strings.Split(r.URL.Path, "/")
+	if len(parts) < 3 {
+		http.Error(w, "Not Found", http.StatusNotFound)
+		return
+	}
+
+	var postID int
+	_, err := fmt.Sscanf(parts[2], "%d", &postID)
+	if err != nil {
+		http.Error(w, "Invalid post ID", http.StatusBadRequest)
+		return
+	}
+
+	post, err := h.getPostByID(postID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Post not found", http.StatusNotFound)
+			return
+		}
+		log.Printf("error fetching post: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	comments, err := h.getPostComments(postID)
+	if err != nil {
+		log.Printf("error fetching comments: %v", err)
+		comments = []map[string]interface{}{}
+	}
+
+	data := PageData{
+		Title: post.Title,
+		Posts: []models.Post{*post},
+	}
+	data.Page = "post_detail"
+	data.CurrentUser = h.GetUser(r)
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	h.Templates.ExecuteTemplate(w, "post_detail", map[string]interface{}{
+		"Post":     post,
+		"Comments": comments,
+		"User":     data.CurrentUser,
+	})
+}
+
+func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
+	parts := strings.Split(r.URL.Path, "/")
+	if len(parts) < 3 {
+		http.Error(w, "Not Found", http.StatusNotFound)
+		return
+	}
+
+	var userID int
+	_, err := fmt.Sscanf(parts[2], "%d", &userID)
+	if err != nil {
+		http.Error(w, "Invalid user ID", http.StatusBadRequest)
+		return
+	}
+
+	var username string
+	var email string
+	var createdAt time.Time
+	err = h.DB.QueryRow("SELECT id, username, email, created_at FROM users WHERE id = ?", userID).Scan(&userID, &username, &email, &createdAt)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "User not found", http.StatusNotFound)
+			return
+		}
+		log.Printf("error fetching user: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	userPosts, err := h.getUserPosts(userID)
+	if err != nil {
+		log.Printf("error fetching user posts: %v", err)
+		userPosts = []models.Post{}
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	h.Templates.ExecuteTemplate(w, "profile", map[string]interface{}{
+		"ProfileUser": map[string]interface{}{
+			"Username":       username,
+			"Email":          email,
+			"ProfilePicture": "",
+		},
+		"Posts": userPosts,
+		"User":  h.GetUser(r),
+	})
+}
+
+func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
+	rows, err := h.DB.Query(`
+		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
+		FROM posts p
+		JOIN users u ON p.user_id = u.id
+		WHERE p.user_id = ?
+		ORDER BY p.created_at DESC
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.Post
+	for rows.Next() {
+		var post models.Post
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
+			&post.AuthorName, &post.Likes, &post.CommentCount)
+		if err != nil {
+			return nil, err
+		}
+		post.Categories = []string{"General"}
+		posts = append(posts, post)
+	}
+	return posts, rows.Err()
+}
