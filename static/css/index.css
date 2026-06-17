@@ -12,7 +12,7 @@
 
 .feed-header h1 {
     margin: 0;
-    color: #111827;
+    color: #c2410c;
     font-size: 24px;
     line-height: 1.25;
 }
@@ -33,7 +33,7 @@
 }
 
 .post-card-link:focus-visible {
-    outline: 2px solid #111827;
+    outline: 2px solid #ea580c;
     outline-offset: 2px;
 }
 
@@ -58,7 +58,7 @@
     border-radius: 6px;
     padding: 4px 8px;
     font-size: 12px;
-    color: #374151;
+    color: #15803d;
 }
 
 .post-title {
@@ -116,7 +116,7 @@
 
 .post-action-btn:hover {
     background: #f2f3f5;
-    color: #1877f2;
+    color: #ea580c;
 }
 
 .action-icon {
