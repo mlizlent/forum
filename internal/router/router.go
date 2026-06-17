@@ -84,6 +84,12 @@ func NewRouter(h *handlers.Handler) http.Handler {
         middleware.RequireAuth,
     ))
 
+    mux.HandleFunc("/liked", middleware.Chain(
+	    h.LikedPostsGET,
+	    middleware.Logging(),
+	    middleware.RequireAuth,
+    ))
+
     // Create post (GET to show form, POST to submit)
     mux.HandleFunc("/post/create", middleware.Chain(
         func(w http.ResponseWriter, r *http.Request) {
