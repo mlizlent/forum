@@ -40,7 +40,6 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 
 	var posts []models.Post
 	for rows.Next() {
@@ -53,7 +52,23 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 		post.Categories = []string{"General"}
 		posts = append(posts, post)
 	}
-	return posts, rows.Err()
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+
+	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+	}
+
+	return posts, nil
 }
 
 func (h *Handler) getPostByID(postID int) (*models.Post, error) {
