@@ -35,6 +35,10 @@ type PageData struct {
 	Page        string
 	FeedTitle   string
 	Posts       []models.Post
+	Post        *models.Post
+	Comments    []map[string]interface{}
+	ProfileUser map[string]interface{}
+	LikedPosts  []models.Post
 }
 
 func NewHandler(db *sql.DB, auth services.AuthService, post services.PostService, comment services.CommentService, reaction services.ReactionService) *Handler {
@@ -56,14 +60,36 @@ func NewHandler(db *sql.DB, auth services.AuthService, post services.PostService
 func (h *Handler) Render(w http.ResponseWriter, r *http.Request, page string, data PageData) {
 	data.Page = page
 	data.CurrentUser = h.GetUser(r)
-	// TODO: Fetch categories from service
-	data.Categories = []string{"General", "Tech", "News"}
+	data.Categories = h.getCategories()
 
 	err := h.Templates.ExecuteTemplate(w, "base", data)
 	if err != nil {
 		log.Printf("Error executing template: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 	}
+}
+
+func (h *Handler) getCategories() []string {
+	rows, err := h.DB.Query("SELECT name FROM categories ORDER BY id ASC")
+	if err != nil {
+		return []string{"General", "Technology", "Science", "Sports", "Entertainment", "Health", "Politics", "Education"}
+	}
+	defer rows.Close()
+
+	var categories []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			continue
+		}
+		categories = append(categories, name)
+	}
+
+	if err := rows.Err(); err != nil || len(categories) == 0 {
+		return []string{"General", "Technology", "Science", "Sports", "Entertainment", "Health", "Politics", "Education"}
+	}
+
+	return categories
 }
 
 func (h *Handler) GetUser(r *http.Request) *models.User {
