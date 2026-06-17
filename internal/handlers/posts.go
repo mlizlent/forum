@@ -242,3 +242,26 @@ func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 	}
 	return posts, rows.Err()
 }
+
+func (h *Handler) MyPostsGET(w http.ResponseWriter, r *http.Request) {
+	user := h.GetUser(r)
+	if user == nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	posts, err := h.getUserPosts(user.ID)
+	if err != nil {
+		log.Printf("error fetching my posts: %v", err)
+		posts = []models.Post{}
+	}
+
+	data := PageData{
+		Title:      "My Posts",
+		ActiveFeed: "my-posts",
+		FeedTitle:  "My Posts",
+		Posts:      posts,
+	}
+
+	h.Render(w, r, "index", data)
+}
