@@ -154,18 +154,12 @@ func (h *Handler) PostGET(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		Title: post.Title,
-		Posts: []models.Post{*post},
+		Title:    post.Title,
+		Post:     post,
+		Comments: comments,
 	}
-	data.Page = "post_detail"
-	data.CurrentUser = h.GetUser(r)
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	h.Templates.ExecuteTemplate(w, "post_detail", map[string]interface{}{
-		"Post":        post,
-		"Comments":    comments,
-		"CurrentUser": data.CurrentUser,
-	})
+	h.Render(w, r, "post_detail", data)
 }
 
 func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
@@ -202,16 +196,17 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 		userPosts = []models.Post{}
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	h.Templates.ExecuteTemplate(w, "profile", map[string]interface{}{
-		"ProfileUser": map[string]interface{}{
+	data := PageData{
+		Title: username + " Profile",
+		Posts: userPosts,
+		ProfileUser: map[string]interface{}{
 			"Username":       username,
 			"Email":          email,
 			"ProfilePicture": "",
 		},
-		"Posts": userPosts,
-		"User":  h.GetUser(r),
-	})
+	}
+
+	h.Render(w, r, "profile", data)
 }
 
 func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
