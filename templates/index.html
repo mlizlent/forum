@@ -46,11 +46,45 @@
                 </button>
             </form>
 
-            <button class="post-action-btn" type="button" onclick="location.href='/post/{{ .ID }}'">
+            <button
+                class="post-action-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="post-comments-{{ .ID }}"
+                onclick="const panel = document.getElementById('post-comments-{{ .ID }}'); const isHidden = panel.hidden; panel.hidden = !isHidden; this.setAttribute('aria-expanded', String(isHidden));">
                 <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
                 <span>Comment</span>
                 <span class="action-count">{{ .CommentCount }}</span>
             </button>
+        </div>
+
+        <div class="post-comments-dropdown" id="post-comments-{{ .ID }}" hidden>
+            {{ if .Comments }}
+                {{ range .Comments }}
+                    <article class="comment-card">
+                        <div class="comment-content">
+                            <p>{{ .Content }}</p>
+                            <div class="comment-meta">
+                                <span>{{ .AuthorName }}</span>
+                            </div>
+                        </div>
+
+                        <div class="comment-actions" aria-label="Comment actions">
+                            <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/upvote">
+                                <button class="comment-action-btn" type="submit">
+                                    <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                                    <span>Like</span>
+                                    <span class="action-count">{{ .Likes }}</span>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                {{ end }}
+            {{ else }}
+                <div class="feed-comments-empty">
+                    No comments yet.
+                </div>
+            {{ end }}
         </div>
     </article>
     {{ end }}

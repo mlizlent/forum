@@ -40,7 +40,6 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 
 	var posts []models.Post
 	for rows.Next() {
@@ -53,7 +52,23 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 		post.Categories = []string{"General"}
 		posts = append(posts, post)
 	}
-	return posts, rows.Err()
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+
+	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+	}
+
+	return posts, nil
 }
 
 func (h *Handler) getPostByID(postID int) (*models.Post, error) {
@@ -236,4 +251,97 @@ func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 		posts = append(posts, post)
 	}
 	return posts, rows.Err()
+}
+
+func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
+	rows, err := h.DB.Query(`
+		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
+		FROM reactions r
+		JOIN posts p ON r.target_id = p.id
+		JOIN users u ON p.user_id = u.id
+		WHERE r.user_id = ?
+		  AND r.target_type = 'post'
+		  AND r.type = 'like'
+		ORDER BY p.created_at DESC
+	`, userID)
+
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.Post
+
+	for rows.Next() {
+		var post models.Post
+
+		err := rows.Scan(
+			&post.ID,
+			&post.UserID,
+			&post.Title,
+			&post.Content,
+			&post.CreatedAt,
+			&post.AuthorName,
+			&post.Likes,
+			&post.CommentCount,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		post.Categories = []string{"General"}
+		posts = append(posts, post)
+	}
+
+	return posts, rows.Err()
+}
+
+func (h *Handler) MyPostsGET(w http.ResponseWriter, r *http.Request) {
+	user := h.GetUser(r)
+	if user == nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	posts, err := h.getUserPosts(user.ID)
+	if err != nil {
+		log.Printf("error fetching my posts: %v", err)
+		posts = []models.Post{}
+	}
+
+	data := PageData{
+		Title:      "My Posts",
+		ActiveFeed: "my-posts",
+		FeedTitle:  "My Posts",
+		Posts:      posts,
+	}
+
+	h.Render(w, r, "index", data)
+}
+
+func (h *Handler) LikedPostsGET(w http.ResponseWriter, r *http.Request) {
+	user := h.GetUser(r)
+
+	if user == nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	posts, err := h.getLikedPosts(user.ID)
+	if err != nil {
+		log.Printf("error fetching liked posts: %v", err)
+		posts = []models.Post{}
+	}
+
+	data := PageData{
+		Title:      "Liked Posts",
+		ActiveFeed: "liked",
+		FeedTitle:  "Liked Posts",
+		Posts:      posts,
+	}
+
+	h.Render(w, r, "index", data)
 }
