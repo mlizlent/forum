@@ -260,29 +260,20 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// View query param
-	view := r.URL.Query().Get("view")
-	if view == "" {
-		view = "posts"
-	}
+	userPosts, postsErr := h.getUserPosts(userID)
+	userComments, commentsErr := h.getUserComments(userID)
+	likedPosts, likedErr := h.getLikedPosts(userID)
 
-	var userPosts []models.Post
-	var likedPosts []models.Post
-
-	switch view {
-	case "liked":
-		likedPosts, err = h.getLikedPosts(userID)
-	case "comments":
+	if postsErr != nil {
+		log.Printf("error fetching profile posts: %v", postsErr)
 		userPosts = []models.Post{}
-	case "posts":
-		fallthrough
-	default:
-		userPosts, err = h.getUserPosts(userID)
 	}
-
-	if err != nil {
-		log.Printf("error fetching profile data: %v", err)
-		userPosts = []models.Post{}
+	if commentsErr != nil {
+		log.Printf("error fetching profile comments: %v", commentsErr)
+		userComments = []map[string]interface{}{}
+	}
+	if likedErr != nil {
+		log.Printf("error fetching profile liked posts: %v", likedErr)
 		likedPosts = []models.Post{}
 	}
 
@@ -296,10 +287,46 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 			"ProfilePicture": "",
 			"CreatedAt":      createdAt,
 		},
-		ActiveFeed: view,
 	}
 
 	h.Render(w, r, "profile", data)
+}
+
+func (h *Handler) getUserComments(userID int) ([]map[string]interface{}, error) {
+	rows, err := h.DB.Query(`
+		SELECT c.id, c.post_id, c.user_id, c.content, c.created_at, p.title,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'like'), 0) as likes
+		FROM comments c
+		JOIN posts p ON c.post_id = p.id
+		WHERE c.user_id = ?
+		ORDER BY c.created_at DESC
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var comments []map[string]interface{}
+	for rows.Next() {
+		var id, postID, commentUserID int
+		var likes int
+		var content, postTitle string
+		var createdAt time.Time
+		if err := rows.Scan(&id, &postID, &commentUserID, &content, &createdAt, &postTitle, &likes); err != nil {
+			return nil, err
+		}
+		comments = append(comments, map[string]interface{}{
+			"ID":        id,
+			"PostID":    postID,
+			"UserID":    commentUserID,
+			"Content":   content,
+			"PostTitle": postTitle,
+			"Likes":     likes,
+			"CreatedAt": createdAt,
+		})
+	}
+
+	return comments, rows.Err()
 }
 
 func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {

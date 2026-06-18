@@ -31,23 +31,23 @@
 
         <div class="profile-stats">
 
-            <div class="stat">
+            <label for="tab-posts" class="stat">
                 <i class="fa-solid fa-file"></i>
                 <div class="stat-value">{{ len .Posts }}</div>
                 <div class="stat-label">Posts</div>
-            </div>
+            </label>
 
-            <div class="stat">
+            <label for="tab-comments" class="stat">
                 <i class="fa-solid fa-comment"></i>
                 <div class="stat-value">{{ len .Comments }}</div>
                 <div class="stat-label">Comments</div>
-            </div>
+            </label>
 
-            <div class="stat">
+            <label for="tab-likes" class="stat">
                 <i class="fa-solid fa-heart"></i>
                 <div class="stat-value">{{ len .LikedPosts }}</div>
                 <div class="stat-label">Likes</div>
-            </div>
+            </label>
 
         </div>
 
@@ -123,7 +123,7 @@
                             <p>{{ .Content }}</p>
 
                             <div class="profile-meta">
-                                <a href="/post/{{ .PostID }}">{{ .PostTitle }}</a>
+                                <a href="/post/{{ .PostID }}">On {{ .PostTitle }}</a>
                                 <span>{{ .Likes }} likes</span>
                             </div>
                         </article>
@@ -159,6 +159,7 @@
                             <div class="profile-meta">
                                 <span>By {{ .AuthorName }}</span>
                                 <span>{{ .Likes }} likes</span>
+                                <span>{{ .CommentCount }} comments</span>
                             </div>
                         </article>
                     {{ end }}

@@ -76,6 +76,12 @@
     align-items: center;
     justify-content: center;
     padding: 8px 0;
+    cursor: pointer;
+}
+
+.stat:hover .stat-label,
+.stat:hover .stat-value {
+    color: #ea580c;
 }
 
 .stat i {
