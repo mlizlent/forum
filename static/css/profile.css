@@ -130,6 +130,7 @@
     font-size: 13px;
     font-weight: 500;
     border-right: 1px solid #e5e7eb;
+    cursor: pointer;
 }
 
 .profile-tabs .tab:last-child {
@@ -147,14 +148,6 @@
     color: #ea580c;
 }
 
-.profile-tabs .tab.active {
-    background: #ea580c;
-    color: white;
-}
-
-.profile-tabs .tab.active span {
-    color: white;
-}
 /* --- End Ribbon Tabs --- */
 
 .profile-avatar {
@@ -308,4 +301,45 @@
     .profile-section {
         padding: 20px;
     }
+}
+
+/* --- Radio Tab Logic --- */
+/* hide radio inputs */
+input[name="profile-tab"] {
+    display: none;
+}
+
+/* default state */
+.tab-panel {
+    display: none;
+}
+
+/* POSTS */
+#tab-posts:checked ~ .profile-tabs label[for="tab-posts"] {
+    background: #ea580c;
+    color: white;
+}
+
+#tab-posts:checked ~ .profile-content .posts {
+    display: block;
+}
+
+/* COMMENTS */
+#tab-comments:checked ~ .profile-tabs label[for="tab-comments"] {
+    background: #ea580c;
+    color: white;
+}
+
+#tab-comments:checked ~ .profile-content .comments {
+    display: block;
+}
+
+/* LIKES */
+#tab-likes:checked ~ .profile-tabs label[for="tab-likes"] {
+    background: #ea580c;
+    color: white;
+}
+
+#tab-likes:checked ~ .profile-content .likes {
+    display: block;
 }
