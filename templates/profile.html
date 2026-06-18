@@ -4,13 +4,61 @@
 
 <section class="profile-page">
     <header class="profile-header">
-        <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}" alt="{{ .ProfileUser.Username }} profile picture">
 
+        <!-- Avatar -->
+        <div class="profile-avatar-wrapper">
+            {{ if .ProfileUser.ProfilePicture }}
+                <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}" alt="profile picture">
+            {{ else }}
+                <div class="profile-avatar-fallback">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            {{ end }}
+        </div>
+
+        <!-- Identity -->
         <div class="profile-identity">
+
             <h1>{{ .ProfileUser.Username }}</h1>
-            <a href="mailto:{{ .ProfileUser.Email }}">{{ .ProfileUser.Email }}</a>
+
+            <div class="profile-email">
+                {{ .ProfileUser.Email }}
+            </div>
+
+            <div class="profile-member-since">
+                <i class="fa-regular fa-calendar"></i>
+                <span>
+                    Member since {{ .ProfileUser.CreatedAt.Format "02 Jan 2006" }}
+                </span>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="profile-stats">
+
+                <div class="stat">
+                    <i class="fa-solid fa-file"></i>
+                    <div class="stat-value">{{ len .Posts }}</div>
+                    <div class="stat-label">Posts</div>
+                </div>
+
+                <div class="stat">
+                    <i class="fa-solid fa-comment"></i>
+                    <div class="stat-value">{{ len .Comments }}</div>
+                    <div class="stat-label">Comments</div>
+                </div>
+
+                <div class="stat">
+                    <i class="fa-solid fa-heart"></i>
+                    <div class="stat-value">{{ len .LikedPosts }}</div>
+                    <div class="stat-label">Likes</div>
+                </div>
+
+            </div>
+
         </div>
     </header>
+
+    <div class="profile-divider"></div>
 
     <section class="profile-section">
         <div class="profile-section-header">

@@ -18,6 +18,86 @@
     padding: 24px;
 }
 
+/* --- New Additions --- */
+.profile-header {
+    display: flex;
+    gap: 20px;
+    padding: 24px;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.profile-avatar-wrapper {
+    flex: 0 0 auto;
+}
+
+.profile-avatar-fallback {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 28px;
+}
+
+.profile-email {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.profile-member-since {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.profile-member-since i {
+    color: #ea580c;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+}
+
+.stat {
+    text-align: center;
+    min-width: 70px;
+}
+
+.stat i {
+    display: block;
+    color: #ea580c;
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c2410c;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.profile-divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 0 24px;
+}
+/* --- End of Additions --- */
+
 .profile-avatar {
     width: 88px;
     height: 88px;

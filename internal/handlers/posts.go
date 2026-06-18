@@ -219,6 +219,7 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 			"Username":       username,
 			"Email":          email,
 			"ProfilePicture": "",
+			"CreatedAt":	  createdAt,
 		},
 	}
 
