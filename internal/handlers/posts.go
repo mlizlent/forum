@@ -206,21 +206,43 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userPosts, err := h.getUserPosts(userID)
-	if err != nil {
-		log.Printf("error fetching user posts: %v", err)
+	// View query param
+	view := r.URL.Query().Get("view")
+	if view == "" {
+		view = "posts"
+	}
+
+	var userPosts []models.Post
+	var likedPosts []models.Post
+
+	switch view {
+	case "liked":
+		likedPosts, err = h.getLikedPosts(userID)
+	case "comments":
 		userPosts = []models.Post{}
+	case "posts":
+		fallthrough
+	default:
+		userPosts, err = h.getUserPosts(userID)
+	}
+
+	if err != nil {
+		log.Printf("error fetching profile data: %v", err)
+		userPosts = []models.Post{}
+		likedPosts = []models.Post{}
 	}
 
 	data := PageData{
-		Title: username + " Profile",
-		Posts: userPosts,
+		Title:    username + " Profile",
+		Posts:    userPosts,
+		LikedPosts: likedPosts,
 		ProfileUser: map[string]interface{}{
 			"Username":       username,
 			"Email":          email,
 			"ProfilePicture": "",
 			"CreatedAt":	  createdAt,
 		},
+		ActiveFeed: view,
 	}
 
 	h.Render(w, r, "profile", data)

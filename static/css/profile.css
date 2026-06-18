@@ -96,7 +96,53 @@
     background: #e5e7eb;
     margin: 0 24px;
 }
-/* --- End of Additions --- */
+
+/* --- Ribbon Tabs --- */
+.profile-tabs {
+    display: flex;
+    justify-content: space-between;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    margin: 16px 24px;
+    overflow: hidden;
+}
+
+.profile-tabs .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 500;
+    border-right: 1px solid #e5e7eb;
+}
+
+.profile-tabs .tab:last-child {
+    border-right: none;
+}
+
+.profile-tabs .tab span {
+    margin-left: 6px;
+    font-weight: 700;
+    color: #c2410c;
+}
+
+.profile-tabs .tab:hover {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.profile-tabs .tab.active {
+    background: #ea580c;
+    color: white;
+}
+
+.profile-tabs .tab.active span {
+    color: white;
+}
+/* --- End Ribbon Tabs --- */
 
 .profile-avatar {
     width: 88px;

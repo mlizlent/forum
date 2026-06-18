@@ -60,6 +60,27 @@
 
     <div class="profile-divider"></div>
 
+    <!-- Ribbon Tabs -->
+    <div class="profile-tabs">
+
+        <a class="tab {{ if eq .ActiveFeed "posts" }}active{{ end }}"
+           href="?view=posts">
+            Posts <span>{{ len .Posts }}</span>
+        </a>
+
+        <a class="tab {{ if eq .ActiveFeed "comments" }}active{{ end }}"
+           href="?view=comments">
+            Comments <span>{{ len .Comments }}</span>
+        </a>
+
+        <a class="tab {{ if eq .ActiveFeed "liked" }}active{{ end }}"
+           href="?view=liked">
+            Liked <span>{{ len .LikedPosts }}</span>
+        </a>
+
+    </div>
+
+    {{ if eq .ActiveFeed "posts" }}
     <section class="profile-section">
         <div class="profile-section-header">
             <h2>Posts</h2>
@@ -93,7 +114,9 @@
             <p class="empty-state">No posts yet.</p>
         {{ end }}
     </section>
+    {{ end }}
 
+    {{ if eq .ActiveFeed "comments" }}
     <section class="profile-section">
         <div class="profile-section-header">
             <h2>Comments</h2>
@@ -117,6 +140,9 @@
             <p class="empty-state">No comments yet.</p>
         {{ end }}
     </section>
+    {{ end }}
+
+    {{ if eq .ActiveFeed "liked" }}
     <section class="profile-section">
         <div class="profile-section-header">
             <h2>Liked Posts</h2>
@@ -150,6 +176,7 @@
             <p class="empty-state">No liked posts yet.</p>
         {{ end }}
     </section>
+    {{ end }}
 </section>
 
 {{ end }}
