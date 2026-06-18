@@ -20,10 +20,10 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		Title:      "Home",
-		ActiveFeed: "all",
-		FeedTitle:  "All Posts",
-		Posts:      posts,
+		Title:               "Home",
+		ActiveFeed:          "all",
+		FeedTitle:           "All Posts",
+		Posts:               posts,
 		RegistrationSuccess: r.URL.Query().Get("registered") == "true",
 	}
 	h.Render(w, r, "index", data)
@@ -278,8 +278,9 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		Title:    username + " Profile",
-		Posts:    userPosts,
+		Title:      username + " Profile",
+		Posts:      userPosts,
+		Comments:   userComments,
 		LikedPosts: likedPosts,
 		ProfileUser: map[string]interface{}{
 			"Username":       username,

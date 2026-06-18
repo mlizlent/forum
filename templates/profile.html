@@ -22,7 +22,7 @@
 
                 <div class="profile-member-since">
                     <i class="fa-regular fa-calendar"></i>
-                    <span>Member since {{ .ProfileUser.CreatedAt.Format "02 Jan 2006" }}</span>
+                    <span>Member since {{ formatEAT .ProfileUser.CreatedAt "02 Jan 2006" }}</span>
                 </div>
             </div>
         </div>
@@ -99,6 +99,7 @@
                             <p>{{ .Content }}</p>
 
                             <div class="profile-meta">
+                                <span>{{ formatEAT .CreatedAt "02 Jan 2006 15:04" }}</span>
                                 <span>{{ .Likes }} likes</span>
                                 <span>{{ .CommentCount }} comments</span>
                             </div>
@@ -124,6 +125,7 @@
 
                             <div class="profile-meta">
                                 <a href="/post/{{ .PostID }}">On {{ .PostTitle }}</a>
+                                <span>{{ formatEAT .CreatedAt "02 Jan 2006 15:04" }}</span>
                                 <span>{{ .Likes }} likes</span>
                             </div>
                         </article>
@@ -158,6 +160,7 @@
 
                             <div class="profile-meta">
                                 <span>By {{ .AuthorName }}</span>
+                                <span>{{ formatEAT .CreatedAt "02 Jan 2006 15:04" }}</span>
                                 <span>{{ .Likes }} likes</span>
                                 <span>{{ .CommentCount }} comments</span>
                             </div>

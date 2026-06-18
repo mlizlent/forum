@@ -33,6 +33,10 @@
                 </span>
 
                 <span>
+                    {{ formatEAT .Post.CreatedAt "02 Jan 2006 15:04" }}
+                </span>
+
+                <span>
                     {{ len .Comments }} comments
                 </span>
             </div>
@@ -87,6 +91,7 @@
                     <p>{{ .Content }}</p>
                     <div class="comment-meta">
                         <span>{{ .AuthorName }}</span>
+                        <span>{{ formatEAT .CreatedAt "02 Jan 2006 15:04" }}</span>
                     </div>
                 </div>
 
