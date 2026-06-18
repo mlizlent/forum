@@ -294,7 +294,7 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 			"Username":       username,
 			"Email":          email,
 			"ProfilePicture": "",
-			"CreatedAt":	  createdAt,
+			"CreatedAt":      createdAt,
 		},
 		ActiveFeed: view,
 	}
@@ -332,6 +332,12 @@ func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 	}
 
 	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+
 		cats, err := h.getPostCategories(posts[i].ID)
 		if err != nil {
 			return nil, err
@@ -388,6 +394,12 @@ func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
 	}
 
 	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+
 		cats, err := h.getPostCategories(posts[i].ID)
 		if err != nil {
 			return nil, err

@@ -136,15 +136,80 @@
     padding: 16px;
 }
 
+.feed-comment-form {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.feed-comment-form textarea {
+    width: 100%;
+    min-height: 82px;
+    resize: vertical;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #111827;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.feed-comment-form textarea:focus {
+    outline: 2px solid #ea580c;
+    outline-offset: 1px;
+    border-color: #ea580c;
+}
+
+.submit-feed-comment-btn {
+    justify-self: end;
+    min-height: 36px;
+    border: none;
+    border-radius: 6px;
+    background: #ea580c;
+    color: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 14px;
+}
+
+.submit-feed-comment-btn:hover {
+    background: #c2410c;
+}
+
+.feed-login-prompt {
+    display: block;
+    margin-bottom: 14px;
+    color: #c2410c;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.feed-login-prompt:hover {
+    text-decoration: underline;
+}
+
+.feed-comments-list {
+    display: grid;
+    gap: 12px;
+}
+
+
 .comment-card {
     background: #fff;
     border: 1px solid #d1d5db;
     border-radius: 10px;
     padding: 16px;
-}
-
-.comment-card + .comment-card {
-    margin-top: 12px;
 }
 
 .comment-content {

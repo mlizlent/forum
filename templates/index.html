@@ -59,7 +59,27 @@
         </div>
 
         <div class="post-comments-dropdown" id="post-comments-{{ .ID }}" hidden>
+            {{ if $.CurrentUser }}
+                <form class="feed-comment-form" method="POST" action="/post/{{ .ID }}/comment">
+                    {{ if eq $.ActiveFeed "my-posts" }}
+                        <input type="hidden" name="redirect" value="/my-posts">
+                    {{ else if eq $.ActiveFeed "liked" }}
+                        <input type="hidden" name="redirect" value="/liked">
+                    {{ else }}
+                        <input type="hidden" name="redirect" value="/">
+                    {{ end }}
+                    <textarea name="content"  rows="3" placeholder="Write a comment..." required></textarea>
+                    <button type="submit" class="submit-feed-comment-btn">
+                        <i class="fa-regular fa-paper-plane action-icon" aria-hidden="true"></i>
+                        <span></span>
+                    </button>
+                </form>
+            {{ else }}
+                <a class="feed-login-prompt" href="/login">Login to add a comment</a>
+            {{ end }}
+
             {{ if .Comments }}
+                <div class="feed-comments-list">
                 {{ range .Comments }}
                     <article class="comment-card">
                         <div class="comment-content">
@@ -80,6 +100,7 @@
                         </div>
                     </article>
                 {{ end }}
+                </div>
             {{ else }}
                 <div class="feed-comments-empty">
                     No comments yet.

@@ -39,7 +39,12 @@ func (h *Handler) CreateCommentPOST(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/post/"+fmt.Sprintf("%d", postID), http.StatusSeeOther)
+	redirectTo := strings.TrimSpace(r.FormValue("redirect"))
+	if redirectTo == "" || !strings.HasPrefix(redirectTo, "/") || strings.HasPrefix(redirectTo, "//") {
+		redirectTo = "/post/" + fmt.Sprintf("%d", postID)
+	}
+
+	http.Redirect(w, r, redirectTo, http.StatusSeeOther)
 }
 
 func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) {
