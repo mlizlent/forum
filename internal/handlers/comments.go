@@ -50,7 +50,8 @@ func (h *Handler) CreateCommentPOST(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) {
 	rows, err := h.DB.Query(`
 		SELECT c.id, c.user_id, c.content, c.created_at, u.username,
-		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'like'), 0) as likes
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'dislike'), 0) as dislikes
 		FROM comments c
 		JOIN users u ON c.user_id = u.id
 		WHERE c.post_id = ?
@@ -64,10 +65,10 @@ func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) 
 	var comments []map[string]interface{}
 	for rows.Next() {
 		var id, userID int
-		var likes int
+		var likes, dislikes int
 		var content, username string
 		var createdAt time.Time
-		err := rows.Scan(&id, &userID, &content, &createdAt, &username, &likes)
+		err := rows.Scan(&id, &userID, &content, &createdAt, &username, &likes, &dislikes)
 		if err != nil {
 			return nil, err
 		}
@@ -78,6 +79,7 @@ func (h *Handler) getPostComments(postID int) ([]map[string]interface{}, error) 
 			"Username":   username,
 			"AuthorName": username,
 			"Likes":      likes,
+			"Dislikes":   dislikes,
 			"CreatedAt":  createdAt,
 		})
 	}
