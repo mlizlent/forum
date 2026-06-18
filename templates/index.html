@@ -39,13 +39,21 @@
         </a>
 
         <div class="post-actions" aria-label="Post actions">
-            <form class="post-action-form" method="POST" action="/post/{{ .ID }}/upvote">
-                <button class="post-action-btn" type="submit">
+            {{ if $.CurrentUser }}
+                <form class="post-action-form" method="POST" action="/post/{{ .ID }}/upvote">
+                    <button class="post-action-btn" type="submit">
+                        <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                        <span>Like</span>
+                        <span class="action-count">{{ .Likes }}</span>
+                    </button>
+                </form>
+            {{ else }}
+                <a class="post-action-btn" href="#login-required-modal">
                     <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
                     <span>Like</span>
                     <span class="action-count">{{ .Likes }}</span>
-                </button>
-            </form>
+                </a>
+            {{ end }}
 
             <button
                 class="post-action-btn"
@@ -76,7 +84,7 @@
                     </button>
                 </form>
             {{ else }}
-                <a class="feed-login-prompt" href="/login">Login to add a comment</a>
+                <a class="feed-login-prompt" href="#login-modal">Login to add a comment</a>
             {{ end }}
 
             {{ if .Comments }}
@@ -92,13 +100,21 @@
                         </div>
 
                         <div class="comment-actions" aria-label="Comment actions">
-                            <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/upvote">
-                                <button class="comment-action-btn" type="submit">
+                            {{ if $.CurrentUser }}
+                                <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/upvote">
+                                    <button class="comment-action-btn" type="submit">
+                                        <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                                        <span>Like</span>
+                                        <span class="action-count">{{ .Likes }}</span>
+                                    </button>
+                                </form>
+                            {{ else }}
+                                <a class="comment-action-btn" href="#login-required-modal">
                                     <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
                                     <span>Like</span>
                                     <span class="action-count">{{ .Likes }}</span>
-                                </button>
-                            </form>
+                                </a>
+                            {{ end }}
                         </div>
                     </article>
                 {{ end }}

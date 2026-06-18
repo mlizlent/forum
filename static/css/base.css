@@ -216,6 +216,17 @@ body {
     font-weight: 500;
 }
 
+.auth-warning {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 6px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 /* Main Page Grid Framework */
 .layout-container {
     max-width: 1280px;
