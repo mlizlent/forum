@@ -33,6 +33,10 @@
                 </span>
 
                 <span>
+                    {{ formatEAT .Post.CreatedAt "02 Jan 2006 15:04" }}
+                </span>
+
+                <span>
                     {{ len .Comments }} comments
                 </span>
             </div>
@@ -40,13 +44,33 @@
         </div>
 
         <div class="post-actions" aria-label="Post actions">
-            <form class="post-action-form" method="POST" action="/post/{{ .Post.ID }}/upvote">
-                <button class="post-action-btn" type="submit">
+            {{ if .CurrentUser }}
+                <form class="post-action-form" method="POST" action="/post/{{ .Post.ID }}/upvote">
+                    <button class="post-action-btn" type="submit">
+                        <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                        <span>Like</span>
+                        <span class="action-count">{{ .Post.Likes }}</span>
+                    </button>
+                </form>
+                <form class="post-action-form" method="POST" action="/post/{{ .Post.ID }}/downvote">
+                    <button class="post-action-btn" type="submit">
+                        <i class="fa-regular fa-thumbs-down action-icon" aria-hidden="true"></i>
+                        <span>Unlike</span>
+                        <span class="action-count">{{ .Post.Dislikes }}</span>
+                    </button>
+                </form>
+            {{ else }}
+                <a class="post-action-btn" href="#login-required-modal">
                     <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
                     <span>Like</span>
                     <span class="action-count">{{ .Post.Likes }}</span>
-                </button>
-            </form>
+                </a>
+                <a class="post-action-btn" href="#login-required-modal">
+                    <i class="fa-regular fa-thumbs-down action-icon" aria-hidden="true"></i>
+                    <span>Unlike</span>
+                    <span class="action-count">{{ .Post.Dislikes }}</span>
+                </a>
+            {{ end }}
 
             <a class="post-action-btn" href="#comments">
                 <i class="fa-regular fa-comment action-icon" aria-hidden="true"></i>
@@ -72,9 +96,9 @@
         </form>
     </section>
     {{ else }}
-    <section class="login-prompt">
+    <a class="login-prompt" href="#login-modal">
         Please login to add comments
-    </section>
+    </a>
     {{ end }}
 
     <section id="comments" class="comments-section">
@@ -87,17 +111,38 @@
                     <p>{{ .Content }}</p>
                     <div class="comment-meta">
                         <span>{{ .AuthorName }}</span>
+                        <span>{{ formatEAT .CreatedAt "02 Jan 2006 15:04" }}</span>
                     </div>
                 </div>
 
                 <div class="comment-actions" aria-label="Comment actions">
-                    <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/upvote">
-                        <button class="comment-action-btn" type="submit">
+                    {{ if $.CurrentUser }}
+                        <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/upvote">
+                            <button class="comment-action-btn" type="submit">
+                                <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
+                                <span>Like</span>
+                                <span class="action-count">{{ .Likes }}</span>
+                            </button>
+                        </form>
+                        <form class="comment-action-form" method="POST" action="/comment/{{ .ID }}/downvote">
+                            <button class="comment-action-btn" type="submit">
+                                <i class="fa-regular fa-thumbs-down action-icon" aria-hidden="true"></i>
+                                <span>Unlike</span>
+                                <span class="action-count">{{ .Dislikes }}</span>
+                            </button>
+                        </form>
+                    {{ else }}
+                        <a class="comment-action-btn" href="#login-required-modal">
                             <i class="fa-regular fa-thumbs-up action-icon" aria-hidden="true"></i>
                             <span>Like</span>
                             <span class="action-count">{{ .Likes }}</span>
-                        </button>
-                    </form>
+                        </a>
+                        <a class="comment-action-btn" href="#login-required-modal">
+                            <i class="fa-regular fa-thumbs-down action-icon" aria-hidden="true"></i>
+                            <span>Unlike</span>
+                            <span class="action-count">{{ .Dislikes }}</span>
+                        </a>
+                    {{ end }}
                 </div>
 
             </article>

@@ -20,10 +20,10 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		Title:      "Home",
-		ActiveFeed: "all",
-		FeedTitle:  "All Posts",
-		Posts:      posts,
+		Title:               "Home",
+		ActiveFeed:          "all",
+		FeedTitle:           "All Posts",
+		Posts:               posts,
 		RegistrationSuccess: r.URL.Query().Get("registered") == "true",
 	}
 	h.Render(w, r, "index", data)
@@ -58,6 +58,7 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 	rows, err := h.DB.Query(`
 		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username, 
 		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'dislike'), 0) as dislikes,
 		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
@@ -71,7 +72,7 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 	for rows.Next() {
 		var post models.Post
 		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
-			&post.AuthorName, &post.Likes, &post.CommentCount)
+			&post.AuthorName, &post.Likes, &post.Dislikes, &post.CommentCount)
 		if err != nil {
 			rows.Close()
 			return nil, err
@@ -109,12 +110,13 @@ func (h *Handler) getPostByID(postID int) (*models.Post, error) {
 	err := h.DB.QueryRow(`
 		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username,
 		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'dislike'), 0) as dislikes,
 		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
 		WHERE p.id = ?
 	`, postID).Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
-		&post.AuthorName, &post.Likes, &post.CommentCount)
+		&post.AuthorName, &post.Likes, &post.Dislikes, &post.CommentCount)
 	if err != nil {
 		return nil, err
 	}
@@ -260,52 +262,83 @@ func (h *Handler) ProfileGET(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// View query param
-	view := r.URL.Query().Get("view")
-	if view == "" {
-		view = "posts"
-	}
+	userPosts, postsErr := h.getUserPosts(userID)
+	userComments, commentsErr := h.getUserComments(userID)
+	likedPosts, likedErr := h.getLikedPosts(userID)
 
-	var userPosts []models.Post
-	var likedPosts []models.Post
-
-	switch view {
-	case "liked":
-		likedPosts, err = h.getLikedPosts(userID)
-	case "comments":
+	if postsErr != nil {
+		log.Printf("error fetching profile posts: %v", postsErr)
 		userPosts = []models.Post{}
-	case "posts":
-		fallthrough
-	default:
-		userPosts, err = h.getUserPosts(userID)
 	}
-
-	if err != nil {
-		log.Printf("error fetching profile data: %v", err)
-		userPosts = []models.Post{}
+	if commentsErr != nil {
+		log.Printf("error fetching profile comments: %v", commentsErr)
+		userComments = []map[string]interface{}{}
+	}
+	if likedErr != nil {
+		log.Printf("error fetching profile liked posts: %v", likedErr)
 		likedPosts = []models.Post{}
 	}
 
 	data := PageData{
-		Title:    username + " Profile",
-		Posts:    userPosts,
+		Title:      username + " Profile",
+		Posts:      userPosts,
+		Comments:   userComments,
 		LikedPosts: likedPosts,
 		ProfileUser: map[string]interface{}{
 			"Username":       username,
 			"Email":          email,
 			"ProfilePicture": "",
-			"CreatedAt":	  createdAt,
+			"CreatedAt":      createdAt,
 		},
-		ActiveFeed: view,
 	}
 
 	h.Render(w, r, "profile", data)
+}
+
+func (h *Handler) getUserComments(userID int) ([]map[string]interface{}, error) {
+	rows, err := h.DB.Query(`
+		SELECT c.id, c.post_id, c.user_id, c.content, c.created_at, p.title,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = c.id AND target_type = 'comment' AND type = 'dislike'), 0) as dislikes
+		FROM comments c
+		JOIN posts p ON c.post_id = p.id
+		WHERE c.user_id = ?
+		ORDER BY c.created_at DESC
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var comments []map[string]interface{}
+	for rows.Next() {
+		var id, postID, commentUserID int
+		var likes, dislikes int
+		var content, postTitle string
+		var createdAt time.Time
+		if err := rows.Scan(&id, &postID, &commentUserID, &content, &createdAt, &postTitle, &likes, &dislikes); err != nil {
+			return nil, err
+		}
+		comments = append(comments, map[string]interface{}{
+			"ID":        id,
+			"PostID":    postID,
+			"UserID":    commentUserID,
+			"Content":   content,
+			"PostTitle": postTitle,
+			"Likes":     likes,
+			"Dislikes":  dislikes,
+			"CreatedAt": createdAt,
+		})
+	}
+
+	return comments, rows.Err()
 }
 
 func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 	rows, err := h.DB.Query(`
 		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username,
 		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'dislike'), 0) as dislikes,
 		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
@@ -321,7 +354,7 @@ func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 	for rows.Next() {
 		var post models.Post
 		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
-			&post.AuthorName, &post.Likes, &post.CommentCount)
+			&post.AuthorName, &post.Likes, &post.Dislikes, &post.CommentCount)
 		if err != nil {
 			return nil, err
 		}
@@ -332,6 +365,12 @@ func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 	}
 
 	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+
 		cats, err := h.getPostCategories(posts[i].ID)
 		if err != nil {
 			return nil, err
@@ -346,6 +385,7 @@ func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
 	rows, err := h.DB.Query(`
 		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username,
 		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'dislike'), 0) as dislikes,
 		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
 		FROM reactions r
 		JOIN posts p ON r.target_id = p.id
@@ -374,6 +414,7 @@ func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
 			&post.CreatedAt,
 			&post.AuthorName,
 			&post.Likes,
+			&post.Dislikes,
 			&post.CommentCount,
 		)
 
@@ -388,6 +429,12 @@ func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
 	}
 
 	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+
 		cats, err := h.getPostCategories(posts[i].ID)
 		if err != nil {
 			return nil, err

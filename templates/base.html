@@ -63,6 +63,35 @@
                 </div>
             </section>
 
+            <section id="login-required-modal" class="auth-modal" aria-labelledby="login-required-title">
+                <a href="#" class="auth-modal-backdrop" aria-label="Close login form"></a>
+                <div class="auth-modal-panel" role="dialog" aria-modal="true">
+                    <div class="auth-modal-header">
+                        <h2 id="login-required-title">Login</h2>
+                        <a href="#" class="auth-modal-close" aria-label="Close login form">&times;</a>
+                    </div>
+
+                    <div class="auth-warning">
+                        Please login first
+                    </div>
+
+                    <form class="auth-form" action="/login" method="post">
+                        <label for="login-required-email">Email</label>
+                        <input id="login-required-email" type="email" name="email" autocomplete="email" required>
+
+                        <label for="login-required-password">Password</label>
+                        <input id="login-required-password" type="password" name="password" autocomplete="current-password" required>
+
+                        <button type="submit" class="auth-submit">Login</button>
+
+                        <p class="auth-switch">
+                            Not registered?
+                            <a href="#register-modal">Register</a>
+                        </p>
+                    </form>
+                </div>
+            </section>
+
             <section id="register-modal" class="auth-modal" aria-labelledby="register-title">
                 <a href="#" class="auth-modal-backdrop" aria-label="Close register form"></a>
                 <div class="auth-modal-panel" role="dialog" aria-modal="true">
