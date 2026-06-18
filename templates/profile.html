@@ -5,57 +5,52 @@
 <section class="profile-page">
     <header class="profile-header">
 
-        <!-- Avatar -->
-        <div class="profile-avatar-wrapper">
-            {{ if .ProfileUser.ProfilePicture }}
-                <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}" alt="profile picture">
-            {{ else }}
-                <div class="profile-avatar-fallback">
-                    <i class="fa-solid fa-user"></i>
+        <div class="profile-top">
+            <div class="profile-avatar-wrapper">
+                {{ if .ProfileUser.ProfilePicture }}
+                    <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}">
+                {{ else }}
+                    <div class="profile-avatar-fallback">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                {{ end }}
+            </div>
+
+            <div class="profile-identity">
+                <h1>{{ .ProfileUser.Username }}</h1>
+                <div class="profile-email">{{ .ProfileUser.Email }}</div>
+
+                <div class="profile-member-since">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Member since {{ .ProfileUser.CreatedAt.Format "02 Jan 2006" }}</span>
                 </div>
-            {{ end }}
+            </div>
         </div>
 
-        <!-- Identity -->
-        <div class="profile-identity">
+        <div class="profile-divider-inner"></div>
 
-            <h1>{{ .ProfileUser.Username }}</h1>
+        <div class="profile-stats">
 
-            <div class="profile-email">
-                {{ .ProfileUser.Email }}
+            <div class="stat">
+                <i class="fa-solid fa-file"></i>
+                <div class="stat-value">{{ len .Posts }}</div>
+                <div class="stat-label">Posts</div>
             </div>
 
-            <div class="profile-member-since">
-                <i class="fa-regular fa-calendar"></i>
-                <span>
-                    Member since {{ .ProfileUser.CreatedAt.Format "02 Jan 2006" }}
-                </span>
+            <div class="stat">
+                <i class="fa-solid fa-comment"></i>
+                <div class="stat-value">{{ len .Comments }}</div>
+                <div class="stat-label">Comments</div>
             </div>
 
-            <!-- Stats Row -->
-            <div class="profile-stats">
-
-                <div class="stat">
-                    <i class="fa-solid fa-file"></i>
-                    <div class="stat-value">{{ len .Posts }}</div>
-                    <div class="stat-label">Posts</div>
-                </div>
-
-                <div class="stat">
-                    <i class="fa-solid fa-comment"></i>
-                    <div class="stat-value">{{ len .Comments }}</div>
-                    <div class="stat-label">Comments</div>
-                </div>
-
-                <div class="stat">
-                    <i class="fa-solid fa-heart"></i>
-                    <div class="stat-value">{{ len .LikedPosts }}</div>
-                    <div class="stat-label">Likes</div>
-                </div>
-
+            <div class="stat">
+                <i class="fa-solid fa-heart"></i>
+                <div class="stat-value">{{ len .LikedPosts }}</div>
+                <div class="stat-label">Likes</div>
             </div>
 
         </div>
+
     </header>
 
     <div class="profile-divider"></div>

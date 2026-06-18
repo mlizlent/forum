@@ -11,19 +11,18 @@
     border-radius: 12px;
 }
 
+/* --- Header --- */
 .profile-header {
     display: flex;
-    align-items: center;
-    gap: 20px;
+    flex-direction: column;
     padding: 24px;
+    gap: 12px;
 }
 
-/* --- New Additions --- */
-.profile-header {
+/* Top row layout */
+.profile-top {
     display: flex;
     gap: 20px;
-    padding: 24px;
-    flex-direction: row;
     align-items: flex-start;
 }
 
@@ -63,21 +62,27 @@
     color: #ea580c;
 }
 
+/* stats */
 .profile-stats {
-    display: flex;
-    gap: 24px;
-    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    text-align: center;
 }
 
 .stat {
-    text-align: center;
-    min-width: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
 }
 
 .stat i {
     display: block;
     color: #ea580c;
     margin-bottom: 6px;
+    font-size: 16px;
 }
 
 .stat-value {
@@ -95,6 +100,14 @@
     height: 1px;
     background: #e5e7eb;
     margin: 0 24px;
+}
+
+/* Inner divider */
+.profile-divider-inner {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 12px 0;
+    width: 100%;
 }
 
 /* --- Ribbon Tabs --- */
