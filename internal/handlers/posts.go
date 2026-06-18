@@ -28,6 +28,31 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 	h.Render(w, r, "index", data)
 }
 
+// getPostCategories returns the category names attached to a post via the
+// post_categories join table.
+func (h *Handler) getPostCategories(postID int) ([]string, error) {
+	rows, err := h.DB.Query(`
+		SELECT c.name
+		FROM categories c
+		JOIN post_categories pc ON pc.category_id = c.id
+		WHERE pc.post_id = ?
+	`, postID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var categories []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		categories = append(categories, name)
+	}
+	return categories, rows.Err()
+}
+
 func (h *Handler) getAllPosts() ([]models.Post, error) {
 	rows, err := h.DB.Query(`
 		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username, 
@@ -47,9 +72,9 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
 			&post.AuthorName, &post.Likes, &post.CommentCount)
 		if err != nil {
+			rows.Close()
 			return nil, err
 		}
-		post.Categories = []string{"General"}
 		posts = append(posts, post)
 	}
 	if err := rows.Err(); err != nil {
@@ -66,6 +91,12 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 			return nil, err
 		}
 		posts[i].Comments = comments
+
+		cats, err := h.getPostCategories(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Categories = cats
 	}
 
 	return posts, nil
@@ -86,11 +117,25 @@ func (h *Handler) getPostByID(postID int) (*models.Post, error) {
 	if err != nil {
 		return nil, err
 	}
-	post.Categories = []string{"General"}
+
+	cats, err := h.getPostCategories(post.ID)
+	if err != nil {
+		return nil, err
+	}
+	post.Categories = cats
+
 	return &post, nil
 }
 
-func (h *Handler) createPost(userID int, title, content string) (*models.Post, error) {
+// createPost inserts the post, then links it to the given category by name
+// via the post_categories join table.
+func (h *Handler) createPost(userID int, title, content, category string) (*models.Post, error) {
+	var categoryID int
+	err := h.DB.QueryRow("SELECT id FROM categories WHERE name = ?", category).Scan(&categoryID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid category %q: %w", category, err)
+	}
+
 	result, err := h.DB.Exec(
 		"INSERT INTO posts (user_id, title, content) VALUES (?, ?, ?)",
 		userID, title, content,
@@ -100,6 +145,14 @@ func (h *Handler) createPost(userID int, title, content string) (*models.Post, e
 	}
 
 	postID, err := result.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = h.DB.Exec(
+		"INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)",
+		postID, categoryID,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -121,13 +174,14 @@ func (h *Handler) CreatePostPOST(w http.ResponseWriter, r *http.Request) {
 
 	title := strings.TrimSpace(r.FormValue("title"))
 	content := strings.TrimSpace(r.FormValue("content"))
+	category := strings.TrimSpace(r.FormValue("categories")) // matches the actual form field name
 
-	if title == "" || content == "" {
-		http.Error(w, "title and content are required", http.StatusBadRequest)
+	if title == "" || content == "" || category == "" {
+		http.Error(w, "title, content, and category are required", http.StatusBadRequest)
 		return
 	}
 
-	post, err := h.createPost(user.ID, title, content)
+	post, err := h.createPost(user.ID, title, content, category)
 	if err != nil {
 		log.Printf("error creating post: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
@@ -247,10 +301,21 @@ func (h *Handler) getUserPosts(userID int) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
-		post.Categories = []string{"General"}
 		posts = append(posts, post)
 	}
-	return posts, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	for i := range posts {
+		cats, err := h.getPostCategories(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Categories = cats
+	}
+
+	return posts, nil
 }
 
 func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
@@ -292,11 +357,21 @@ func (h *Handler) getLikedPosts(userID int) ([]models.Post, error) {
 			return nil, err
 		}
 
-		post.Categories = []string{"General"}
 		posts = append(posts, post)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
-	return posts, rows.Err()
+	for i := range posts {
+		cats, err := h.getPostCategories(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Categories = cats
+	}
+
+	return posts, nil
 }
 
 func (h *Handler) MyPostsGET(w http.ResponseWriter, r *http.Request) {
