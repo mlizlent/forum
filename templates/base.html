@@ -40,6 +40,12 @@
                         <a href="#" class="auth-modal-close" aria-label="Close login form">&times;</a>
                     </div>
 
+                    {{ if .RegistrationSuccess }}
+                    <div class="auth-success">
+                        Registration Successful! Please log in.
+                    </div>
+                    {{ end }}
+
                     <form class="auth-form" action="/login" method="post">
                         <label for="login-email">Email</label>
                         <input id="login-email" type="email" name="email" autocomplete="email" required>

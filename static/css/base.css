@@ -205,6 +205,17 @@ body {
     text-decoration: underline;
 }
 
+.auth-success {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 6px;
+    background-color: #dcfce7;
+    border: 1px solid #86efac;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 500;
+}
+
 /* Main Page Grid Framework */
 .layout-container {
     max-width: 1280px;

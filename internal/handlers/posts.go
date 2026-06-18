@@ -24,6 +24,7 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 		ActiveFeed: "all",
 		FeedTitle:  "All Posts",
 		Posts:      posts,
+		RegistrationSuccess: r.URL.Query().Get("registered") == "true",
 	}
 	h.Render(w, r, "index", data)
 }
