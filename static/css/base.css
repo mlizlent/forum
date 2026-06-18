@@ -186,6 +186,25 @@ body {
     background-color: #9a3412;
 }
 
+.auth-switch {
+    margin-top: 12px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.auth-switch a {
+    color: #ea580c;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.auth-switch a:hover {
+    color: #9a3412;
+    text-decoration: underline;
+}
+
 /* Main Page Grid Framework */
 .layout-container {
     max-width: 1280px;

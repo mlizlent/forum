@@ -5,7 +5,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{{ block "title" . }}Forum{{ end }}</title>
-        <!-- Path to your customized CSS file -->
+        <!-- Path to customized CSS file -->
         <link rel="stylesheet" href="../static/css/base.css">
         <!-- FontAwesome for iconography -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -48,6 +48,11 @@
                         <input id="login-password" type="password" name="password" autocomplete="current-password" required>
 
                         <button type="submit" class="auth-submit">Login</button>
+
+                        <p class="auth-switch">
+                            Not registered?
+                            <a href="#register-modal">Register</a>
+                        </p>
                     </form>
                 </div>
             </section>
@@ -74,6 +79,11 @@
                         <input id="register-confirm-password" type="password" name="confirm_password" autocomplete="new-password" required>
 
                         <button type="submit" class="auth-submit">Register</button>
+
+                        <p class="auth-switch">
+                            Already registered?
+                            <a href="#login-modal">Login</a>
+                        </p>
                     </form>
                 </div>
             </section>
