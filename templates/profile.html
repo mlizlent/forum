@@ -4,104 +4,171 @@
 
 <section class="profile-page">
     <header class="profile-header">
-        <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}" alt="{{ .ProfileUser.Username }} profile picture">
 
-        <div class="profile-identity">
-            <h1>{{ .ProfileUser.Username }}</h1>
-            <a href="mailto:{{ .ProfileUser.Email }}">{{ .ProfileUser.Email }}</a>
+        <div class="profile-top">
+            <div class="profile-avatar-wrapper">
+                {{ if .ProfileUser.ProfilePicture }}
+                    <img class="profile-avatar" src="{{ .ProfileUser.ProfilePicture }}">
+                {{ else }}
+                    <div class="profile-avatar-fallback">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                {{ end }}
+            </div>
+
+            <div class="profile-identity">
+                <h1>{{ .ProfileUser.Username }}</h1>
+                <div class="profile-email">{{ .ProfileUser.Email }}</div>
+
+                <div class="profile-member-since">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Member since {{ .ProfileUser.CreatedAt.Format "02 Jan 2006" }}</span>
+                </div>
+            </div>
         </div>
+
+        <div class="profile-divider-inner"></div>
+
+        <div class="profile-stats">
+
+            <div class="stat">
+                <i class="fa-solid fa-file"></i>
+                <div class="stat-value">{{ len .Posts }}</div>
+                <div class="stat-label">Posts</div>
+            </div>
+
+            <div class="stat">
+                <i class="fa-solid fa-comment"></i>
+                <div class="stat-value">{{ len .Comments }}</div>
+                <div class="stat-label">Comments</div>
+            </div>
+
+            <div class="stat">
+                <i class="fa-solid fa-heart"></i>
+                <div class="stat-value">{{ len .LikedPosts }}</div>
+                <div class="stat-label">Likes</div>
+            </div>
+
+        </div>
+
     </header>
 
-    <section class="profile-section">
-        <div class="profile-section-header">
-            <h2>Posts</h2>
-            <span>{{ len .Posts }}</span>
-        </div>
+    <div class="profile-divider"></div>
 
-        {{ if .Posts }}
-            <div class="profile-list">
-                {{ range .Posts }}
-                    <article class="profile-post">
-                        <div class="post-tags">
-                            {{ range .Categories }}
-                                <span class="tag">#{{ . }}</span>
-                            {{ end }}
-                        </div>
+    <!-- Radio Tabs -->
+    <input type="radio" name="profile-tab" id="tab-posts" checked>
+    <input type="radio" name="profile-tab" id="tab-comments">
+    <input type="radio" name="profile-tab" id="tab-likes">
 
-                        <h3>
-                            <a href="/post/{{ .ID }}">{{ .Title }}</a>
-                        </h3>
+    <div class="profile-tabs">
+        <label for="tab-posts" class="tab">
+            Posts <span>{{ len .Posts }}</span>
+        </label>
 
-                        <p>{{ .Content }}</p>
+        <label for="tab-comments" class="tab">
+            Comments <span>{{ len .Comments }}</span>
+        </label>
 
-                        <div class="profile-meta">
-                            <span>{{ .Likes }} likes</span>
-                            <span>{{ .CommentCount }} comments</span>
-                        </div>
-                    </article>
-                {{ end }}
+        <label for="tab-likes" class="tab">
+            Likes <span>{{ len .LikedPosts }}</span>
+        </label>
+    </div>
+
+    <div class="profile-content">
+
+        <section class="tab-panel posts">
+            <div class="profile-section-header">
+                <h2>Posts</h2>
+                <span>{{ len .Posts }}</span>
             </div>
-        {{ else }}
-            <p class="empty-state">No posts yet.</p>
-        {{ end }}
-    </section>
 
-    <section class="profile-section">
-        <div class="profile-section-header">
-            <h2>Comments</h2>
-            <span>{{ len .Comments }}</span>
-        </div>
+            {{ if .Posts }}
+                <div class="profile-list">
+                    {{ range .Posts }}
+                        <article class="profile-post">
+                            <div class="post-tags">
+                                {{ range .Categories }}
+                                    <span class="tag">#{{ . }}</span>
+                                {{ end }}
+                            </div>
 
-        {{ if .Comments }}
-            <div class="profile-list">
-                {{ range .Comments }}
-                    <article class="profile-comment">
-                        <p>{{ .Content }}</p>
+                            <h3>
+                                <a href="/post/{{ .ID }}">{{ .Title }}</a>
+                            </h3>
 
-                        <div class="profile-meta">
-                            <a href="/post/{{ .PostID }}">{{ .PostTitle }}</a>
-                            <span>{{ .Likes }} likes</span>
-                        </div>
-                    </article>
-                {{ end }}
+                            <p>{{ .Content }}</p>
+
+                            <div class="profile-meta">
+                                <span>{{ .Likes }} likes</span>
+                                <span>{{ .CommentCount }} comments</span>
+                            </div>
+                        </article>
+                    {{ end }}
+                </div>
+            {{ else }}
+                <p class="empty-state">No posts yet.</p>
+            {{ end }}
+        </section>
+
+        <section class="tab-panel comments">
+            <div class="profile-section-header">
+                <h2>Comments</h2>
+                <span>{{ len .Comments }}</span>
             </div>
-        {{ else }}
-            <p class="empty-state">No comments yet.</p>
-        {{ end }}
-    </section>
-    <section class="profile-section">
-        <div class="profile-section-header">
-            <h2>Liked Posts</h2>
-            <span>{{ len .LikedPosts }}</span>
-        </div>
 
-        {{ if .LikedPosts }}
-            <div class="profile-list">
-                {{ range .LikedPosts }}
-                    <article class="profile-post">
-                        <div class="post-tags">
-                            {{ range .Categories }}
-                                <span class="tag">#{{ . }}</span>
-                            {{ end }}
-                        </div>
+            {{ if .Comments }}
+                <div class="profile-list">
+                    {{ range .Comments }}
+                        <article class="profile-comment">
+                            <p>{{ .Content }}</p>
 
-                        <h3>
-                            <a href="/post/{{ .ID }}">{{ .Title }}</a>
-                        </h3>
+                            <div class="profile-meta">
+                                <a href="/post/{{ .PostID }}">{{ .PostTitle }}</a>
+                                <span>{{ .Likes }} likes</span>
+                            </div>
+                        </article>
+                    {{ end }}
+                </div>
+            {{ else }}
+                <p class="empty-state">No comments yet.</p>
+            {{ end }}
+        </section>
 
-                        <p>{{ .Content }}</p>
-
-                        <div class="profile-meta">
-                            <span>By {{ .AuthorName }}</span>
-                            <span>{{ .Likes }} likes</span>
-                        </div>
-                    </article>
-                {{ end }}
+        <section class="tab-panel likes">
+            <div class="profile-section-header">
+                <h2>Liked Posts</h2>
+                <span>{{ len .LikedPosts }}</span>
             </div>
-        {{ else }}
-            <p class="empty-state">No liked posts yet.</p>
-        {{ end }}
-    </section>
+
+            {{ if .LikedPosts }}
+                <div class="profile-list">
+                    {{ range .LikedPosts }}
+                        <article class="profile-post">
+                            <div class="post-tags">
+                                {{ range .Categories }}
+                                    <span class="tag">#{{ . }}</span>
+                                {{ end }}
+                            </div>
+
+                            <h3>
+                                <a href="/post/{{ .ID }}">{{ .Title }}</a>
+                            </h3>
+
+                            <p>{{ .Content }}</p>
+
+                            <div class="profile-meta">
+                                <span>By {{ .AuthorName }}</span>
+                                <span>{{ .Likes }} likes</span>
+                            </div>
+                        </article>
+                    {{ end }}
+                </div>
+            {{ else }}
+                <p class="empty-state">No liked posts yet.</p>
+            {{ end }}
+        </section>
+
+    </div>
 </section>
 
 {{ end }}

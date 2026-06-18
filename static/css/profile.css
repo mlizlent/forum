@@ -11,12 +11,144 @@
     border-radius: 12px;
 }
 
+/* --- Header --- */
 .profile-header {
     display: flex;
-    align-items: center;
-    gap: 20px;
+    flex-direction: column;
     padding: 24px;
+    gap: 12px;
 }
+
+/* Top row layout */
+.profile-top {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.profile-avatar-wrapper {
+    flex: 0 0 auto;
+}
+
+.profile-avatar-fallback {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 28px;
+}
+
+.profile-email {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.profile-member-since {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.profile-member-since i {
+    color: #ea580c;
+}
+
+/* stats */
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    text-align: center;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+}
+
+.stat i {
+    display: block;
+    color: #ea580c;
+    margin-bottom: 6px;
+    font-size: 16px;
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c2410c;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.profile-divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 0 24px;
+}
+
+/* Inner divider */
+.profile-divider-inner {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 12px 0;
+    width: 100%;
+}
+
+/* --- Ribbon Tabs --- */
+.profile-tabs {
+    display: flex;
+    justify-content: space-between;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    margin: 16px 24px;
+    overflow: hidden;
+}
+
+.profile-tabs .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 500;
+    border-right: 1px solid #e5e7eb;
+    cursor: pointer;
+}
+
+.profile-tabs .tab:last-child {
+    border-right: none;
+}
+
+.profile-tabs .tab span {
+    margin-left: 6px;
+    font-weight: 700;
+    color: #c2410c;
+}
+
+.profile-tabs .tab:hover {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+/* --- End Ribbon Tabs --- */
 
 .profile-avatar {
     width: 88px;
@@ -169,4 +301,45 @@
     .profile-section {
         padding: 20px;
     }
+}
+
+/* --- Radio Tab Logic --- */
+/* hide radio inputs */
+input[name="profile-tab"] {
+    display: none;
+}
+
+/* default state */
+.tab-panel {
+    display: none;
+}
+
+/* POSTS */
+#tab-posts:checked ~ .profile-tabs label[for="tab-posts"] {
+    background: #ea580c;
+    color: white;
+}
+
+#tab-posts:checked ~ .profile-content .posts {
+    display: block;
+}
+
+/* COMMENTS */
+#tab-comments:checked ~ .profile-tabs label[for="tab-comments"] {
+    background: #ea580c;
+    color: white;
+}
+
+#tab-comments:checked ~ .profile-content .comments {
+    display: block;
+}
+
+/* LIKES */
+#tab-likes:checked ~ .profile-tabs label[for="tab-likes"] {
+    background: #ea580c;
+    color: white;
+}
+
+#tab-likes:checked ~ .profile-content .likes {
+    display: block;
 }

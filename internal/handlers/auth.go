@@ -68,8 +68,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
-}
+	http.Redirect(w, r, "/?registered=true#login-modal", http.StatusSeeOther)}
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
