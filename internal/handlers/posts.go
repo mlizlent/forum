@@ -13,7 +13,23 @@ import (
 )
 
 func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
-	posts, err := h.getAllPosts()
+	category := strings.TrimSpace(r.URL.Query().Get("category"))
+
+	var posts []models.Post
+	var err error
+	var activeFeed string
+	var feedTitle string
+
+	if category != "" {
+		posts, err = h.getPostsByCategory(category)
+		activeFeed = category
+		feedTitle = "# " + category
+	} else {
+		posts, err = h.getAllPosts()
+		activeFeed = "all"
+		feedTitle = "All Posts"
+	}
+
 	if err != nil {
 		log.Printf("error fetching posts: %v", err)
 		posts = []models.Post{}
@@ -21,8 +37,8 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{
 		Title:               "Home",
-		ActiveFeed:          "all",
-		FeedTitle:           "All Posts",
+		ActiveFeed:          activeFeed,
+		FeedTitle:           feedTitle,
 		Posts:               posts,
 		RegistrationSuccess: r.URL.Query().Get("registered") == "true",
 	}
@@ -84,6 +100,55 @@ func (h *Handler) getAllPosts() ([]models.Post, error) {
 		return nil, err
 	}
 	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+
+	for i := range posts {
+		comments, err := h.getPostComments(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Comments = comments
+
+		cats, err := h.getPostCategories(posts[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i].Categories = cats
+	}
+
+	return posts, nil
+}
+
+func (h *Handler) getPostsByCategory(category string) ([]models.Post, error) {
+	rows, err := h.DB.Query(`
+		SELECT p.id, p.user_id, p.title, p.content, p.created_at, u.username, 
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'like'), 0) as likes,
+		       COALESCE((SELECT COUNT(*) FROM reactions WHERE target_id = p.id AND target_type = 'post' AND type = 'dislike'), 0) as dislikes,
+		       COALESCE((SELECT COUNT(*) FROM comments WHERE post_id = p.id), 0) as comments
+		FROM posts p
+		JOIN users u ON p.user_id = u.id
+		JOIN post_categories pc ON p.id = pc.post_id
+		JOIN categories c ON pc.category_id = c.id
+		WHERE c.name = ?
+		ORDER BY p.created_at DESC
+	`, category)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.Post
+	for rows.Next() {
+		var post models.Post
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.CreatedAt,
+			&post.AuthorName, &post.Likes, &post.Dislikes, &post.CommentCount)
+		if err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 

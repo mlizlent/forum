@@ -86,6 +86,8 @@
                         <input type="hidden" name="redirect" value="/my-posts">
                     {{ else if eq $.ActiveFeed "liked" }}
                         <input type="hidden" name="redirect" value="/liked">
+                    {{ else if and $.ActiveFeed (ne $.ActiveFeed "all") }}
+                        <input type="hidden" name="redirect" value="/?category={{ $.ActiveFeed }}">
                     {{ else }}
                         <input type="hidden" name="redirect" value="/">
                     {{ end }}

@@ -150,7 +150,7 @@
                 <div>
                     <h2 class="sidebar-title">Categories</h2>
                     {{ range .Categories }}
-                        <a href="/?category={{ . }}" class="category-link"># {{ . }}</a>
+                        <a href="/?category={{ . }}" class="{{ if eq $.ActiveFeed . }}filter-pill-active{{ else }}category-link{{ end }}"># {{ . }}</a>
                     {{ end }}
                 </div>
             </aside>
