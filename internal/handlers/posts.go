@@ -41,6 +41,7 @@ func (h *Handler) HomeGET(w http.ResponseWriter, r *http.Request) {
 		FeedTitle:           feedTitle,
 		Posts:               posts,
 		RegistrationSuccess: r.URL.Query().Get("registered") == "true",
+		LoginError:          r.URL.Query().Get("login_error") == "true",
 	}
 	h.Render(w, r, "index", data)
 }

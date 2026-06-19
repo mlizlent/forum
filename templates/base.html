@@ -24,6 +24,7 @@
                         <a href="/profile/{{ .CurrentUser.ID }}" class="btn-login">{{ .CurrentUser.Username }}</a>
                         <a href="/logout" class="btn-login">Logout</a>
                     {{ else }}
+                        <a href="#login-required-modal" class="btn-register">New Post</a>
                         <a href="#login-modal" class="btn-login">Login</a>
                         <a href="#register-modal" class="btn-register">Register</a>
                     {{ end }}
@@ -43,6 +44,12 @@
                     {{ if .RegistrationSuccess }}
                     <div class="auth-success">
                         Registration Successful! Please log in.
+                    </div>
+                    {{ end }}
+
+                    {{ if .LoginError }}
+                    <div class="auth-warning">
+                        Invalid email or password
                     </div>
                     {{ end }}
 

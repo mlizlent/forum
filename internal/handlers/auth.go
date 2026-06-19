@@ -68,7 +68,8 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/?registered=true#login-modal", http.StatusSeeOther)}
+	http.Redirect(w, r, "/?registered=true#login-modal", http.StatusSeeOther)
+}
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -92,7 +93,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	user, err := h.getUserByEmail(email)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			http.Error(w, "invalid credentials", http.StatusUnauthorized)
+			redirectToLoginError(w, r)
 			return
 		}
 		log.Printf("error fetching user: %v", err)
@@ -101,7 +102,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
-		http.Error(w, "invalid credentials", http.StatusUnauthorized)
+		redirectToLoginError(w, r)
 		return
 	}
 
@@ -114,6 +115,10 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	h.SetSessionCookie(w, session)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func redirectToLoginError(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, "/?login_error=true#login-modal", http.StatusSeeOther)
 }
 
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
