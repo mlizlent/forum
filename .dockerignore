@@ -1,0 +1,9 @@
+.git
+.gitignore
+
+*_test.go
+
+docs
+*.md
+
+forum
