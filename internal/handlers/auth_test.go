@@ -18,8 +18,13 @@ func TestRegister_MissingFields(t *testing.T) {
 
 	h.Register(rec, req)
 
-	if rec.Code != http.StatusBadRequest {
-		t.Errorf("got status %d, want %d", rec.Code, http.StatusBadRequest)
+	if rec.Code != http.StatusSeeOther {
+		t.Errorf("got status %d, want %d", rec.Code, http.StatusSeeOther)
+	}
+
+	loc := rec.Header().Get("Location")
+	if !strings.Contains(loc, "register_error=missing_fields") || !strings.Contains(loc, "#register-modal") {
+		t.Errorf("got location %q, want it to contain register_error=missing_fields and #register-modal", loc)
 	}
 }
 
@@ -38,8 +43,13 @@ func TestRegister_PasswordMismatch(t *testing.T) {
 
 	h.Register(rec, req)
 
-	if rec.Code != http.StatusBadRequest {
-		t.Errorf("got status %d, want %d", rec.Code, http.StatusBadRequest)
+	if rec.Code != http.StatusSeeOther {
+		t.Errorf("got status %d, want %d", rec.Code, http.StatusSeeOther)
+	}
+
+	loc := rec.Header().Get("Location")
+	if !strings.Contains(loc, "register_error=passwords_mismatch") || !strings.Contains(loc, "#register-modal") {
+		t.Errorf("got location %q, want it to contain register_error=passwords_mismatch and #register-modal", loc)
 	}
 }
 

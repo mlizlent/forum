@@ -107,6 +107,22 @@
                         <a href="#" class="auth-modal-close" aria-label="Close register form">&times;</a>
                     </div>
 
+                    {{ if .RegisterError }}
+                    <div class="auth-warning">
+                        {{ if eq .RegisterError "email_taken" }}
+                        Email already taken
+                        {{ else if eq .RegisterError "username_taken" }}
+                        Username already taken
+                        {{ else if eq .RegisterError "passwords_mismatch" }}
+                        Passwords do not match
+                        {{ else if eq .RegisterError "missing_fields" }}
+                        All fields are required
+                        {{ else }}
+                        Registration failed
+                        {{ end }}
+                    </div>
+                    {{ end }}
+
                     <form class="auth-form" action="/register" method="post">
                         <label for="register-username">Username</label>
                         <input id="register-username" type="text" name="username" autocomplete="username" required>

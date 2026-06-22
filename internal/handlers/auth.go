@@ -31,12 +31,12 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	confirmPassword := strings.TrimSpace(r.FormValue("confirm_password"))
 
 	if email == "" || username == "" || password == "" || confirmPassword == "" {
-		http.Error(w, "email, username and password are required", http.StatusBadRequest)
+		http.Redirect(w, r, "/?register_error=missing_fields#register-modal", http.StatusSeeOther)
 		return
 	}
 
 	if password != confirmPassword {
-		http.Error(w, "passwords do not match", http.StatusBadRequest)
+		http.Redirect(w, r, "/?register_error=passwords_mismatch#register-modal", http.StatusSeeOther)
 		return
 	}
 
@@ -47,7 +47,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if emailTaken {
-		http.Error(w, "email already taken", http.StatusBadRequest)
+		http.Redirect(w, r, "/?register_error=email_taken#register-modal", http.StatusSeeOther)
 		return
 	}
 
@@ -58,7 +58,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if usernameTaken {
-		http.Error(w, "username already taken", http.StatusBadRequest)
+		http.Redirect(w, r, "/?register_error=username_taken#register-modal", http.StatusSeeOther)
 		return
 	}
 

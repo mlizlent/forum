@@ -42,6 +42,7 @@ type PageData struct {
 	LikedPosts          []models.Post
 	RegistrationSuccess bool
 	LoginError          bool
+	RegisterError       string
 }
 
 func NewHandler(db *sql.DB, auth services.AuthService, post services.PostService, comment services.CommentService, reaction services.ReactionService) *Handler {
