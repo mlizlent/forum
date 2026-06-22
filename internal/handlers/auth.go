@@ -106,6 +106,13 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// invalidates any session that was active elsewhere.
+	if err := h.invalidateSessionsForUser(user.ID); err != nil {
+		log.Printf("error invalidating old sessions: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
 	session, err := h.createSession(user.ID)
 	if err != nil {
 		log.Printf("error creating session: %v", err)
@@ -239,6 +246,11 @@ func (h *Handler) createSession(userID int) (*models.Session, error) {
 		UserID:    userID,
 		ExpiresAt: expiresAt,
 	}, nil
+}
+
+func (h *Handler) invalidateSessionsForUser(userID int) error {
+	_, err := h.DB.Exec("DELETE FROM sessions WHERE user_id = ?", userID)
+	return err
 }
 
 func (h *Handler) deleteSessionByToken(token string) error {
